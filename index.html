@@ -1,391 +1,753 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIU Command &amp; Training Toolkit — Project California</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #000000;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      scroll-behavior: smooth;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .siu-border { border: 1px solid rgba(255, 255, 255, 0.08); }
+    .siu-card { background-color: #0d1015; border: 1px solid rgba(255, 255, 255, 0.08); }
+    .siu-input {
+      background-color: #060709;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #f1f5f9;
+    }
+    .siu-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #000000; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    input[type="range"] { accent-color: #3b82f6; }
+  </style>
+</head>
+<body class="bg-black text-[#f1f5f9] min-h-screen antialiased overflow-x-hidden">
 
-      <section id="tab-apply" class="tab-panel hidden space-y-6">
-        <div>
-          <h2 class="text-xl font-bold text-[#f1f5f9]">Application Center</h2>
-          <p class="text-sm text-[#94a3b8]">Submit a complete SIU application for command review.</p>
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden lg:hidden"></div>
+
+  <!-- Fixed Left Sidebar (240px on Desktop, Slide-Over on Mobile) -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-[240px] bg-[#08090c] border-r border-white/[0.08] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+    <!-- Brand -->
+    <div class="h-16 px-4 flex items-center justify-between border-b border-white/[0.08] shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-[#3b82f6]/15 border border-[#3b82f6]/35 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-[#3b82f6]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" />
+          </svg>
         </div>
-        <form id="application-form" onsubmit="submitApplication(event)" class="siu-card rounded-2xl p-5 space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label class="text-xs text-[#94a3b8]">Character / RP Name<input id="app-name" required maxlength="80" class="siu-input mt-1 w-full rounded-xl px-3 py-2.5" placeholder="Your name"></label>
-            <label class="text-xs text-[#94a3b8]">Discord Username<input id="app-discord" required maxlength="80" class="siu-input mt-1 w-full rounded-xl px-3 py-2.5" placeholder="username"></label>
-            <label class="text-xs text-[#94a3b8]">Preferred Unit<select id="app-unit" class="siu-input mt-1 w-full rounded-xl px-3 py-2.5"><option>Investigative</option><option>Tactical</option><option>Either / Undecided</option></select></label>
-            <label class="text-xs text-[#94a3b8]">Availability<input id="app-availability" required maxlength="120" class="siu-input mt-1 w-full rounded-xl px-3 py-2.5" placeholder="Days and times"></label>
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold tracking-wide text-[#f1f5f9] truncate">SIU PORTAL</div>
+          <div class="text-[10px] text-[#94a3b8] truncate">Project California</div>
+        </div>
+      </div>
+      <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-[#94a3b8] hover:text-white hover:bg-white/5" aria-label="Close menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Navigation Groups -->
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5 text-xs">
+      <!-- 1. Overview & Command -->
+      <div>
+        <div class="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#64748b]">Overview &amp; Command</div>
+        <div class="space-y-0.5">
+          <button data-tab="welcome" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Welcome</button>
+          <button data-tab="about-us" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">About Us</button>
+          <button data-tab="coc" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Chain of Command</button>
+          <button data-tab="newsletter" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Newsletter</button>
+          <button data-tab="calendar" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Calendar</button>
+        </div>
+      </div>
+
+      <!-- 2. Operations & Cases -->
+      <div>
+        <div class="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#64748b]">Operations &amp; Cases</div>
+        <div class="space-y-0.5">
+          <button data-tab="sop" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">SOP &amp; Handbook</button>
+          <button data-tab="field-duties" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Field Duties</button>
+          <button data-tab="checklist" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Case File Checklist</button>
+          <button data-tab="uc-op" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">UC Mafia Op Briefing</button>
+          <button data-tab="cases" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Cases</button>
+        </div>
+      </div>
+
+      <!-- 3. Communications -->
+      <div>
+        <div class="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#64748b]">Communications</div>
+        <div class="space-y-0.5">
+          <button data-tab="radio-comms" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Radio Comms</button>
+          <button data-tab="radio-recordings" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Radio Recordings</button>
+          <button data-tab="hc-message" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Message High Command</button>
+          <button data-tab="suggestions" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Suggestions / Feedback</button>
+        </div>
+      </div>
+
+      <!-- 4. Recruitment & Grading -->
+      <div>
+        <div class="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#64748b]">Recruitment &amp; Grading</div>
+        <div class="space-y-0.5">
+          <button data-tab="apply" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Application Center</button>
+          <button data-tab="results" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">My Application Results</button>
+          <button data-tab="interview" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Interview Room</button>
+          <button data-tab="grader" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">
+            <span>Application Grader</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#f59e0b]/15 text-[#f59e0b] border border-[#f59e0b]/30 tabular-nums">/70</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="p-3 border-t border-white/[0.08] shrink-0">
+      <div class="px-2.5 py-2 rounded-lg bg-[#0d1015] siu-border text-[11px]">
+        <div class="text-[#f1f5f9] font-semibold">State Police SIU</div>
+        <div class="text-[#94a3b8] tabular-nums">INV-12 • Active</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="lg:pl-[240px] min-h-screen flex flex-col">
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-30 h-16 bg-[#08090c]/95 backdrop-blur border-b border-white/[0.08] px-4 sm:px-6 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg bg-[#0d1015] siu-border text-[#f1f5f9] hover:bg-white/5 shrink-0" aria-label="Open menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="min-w-0">
+          <h1 id="header-title" class="text-sm sm:text-base font-bold text-[#f1f5f9] truncate">Welcome</h1>
+        </div>
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#3b82f6]/10 text-[#3b82f6] border border-[#3b82f6]/25 shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#3b82f6]"></span>
+          OLED Tactical Online
+        </span>
+      </div>
+      <a href="https://discord.gg/ETguB7BN7" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white transition shrink-0">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.79 19.79 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.74 19.74 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.11 13.11 0 01-1.872-.892.077.077 0 01-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 01.078.01c.12.1.246.198.373.292a.077.077 0 01-.006.127 12.3 12.3 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.84 19.84 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 00-.031-.028z"/></svg>
+        <span>Discord</span>
+      </a>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+      <!-- 1. WELCOME -->
+      <section id="tab-welcome" class="tab-panel space-y-6">
+        <div class="siu-card rounded-2xl p-6 sm:p-8 space-y-4">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#f59e0b]/10 text-[#f59e0b] border border-[#f59e0b]/25">
+            Project California • State Police Special Investigations Unit
           </div>
-          <label class="block text-xs text-[#94a3b8]">Why do you want to join SIU?<textarea id="app-motivation" required minlength="30" maxlength="1500" rows="4" class="siu-input mt-1 w-full rounded-xl px-3 py-2.5" placeholder="Explain your interest and what you would bring to the unit."></textarea></label>
-\          <label class="flex gap-2 text-xs text-[#94a3b8]"><input id="app-confirm" type="checkbox" required class="accent-[#3b82f6]"> I confirm that the information above is accurate and understand this application is subject to review.</label>
-          <button class="px-4 py-2.5 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white">Submit Application</button>
-        </form>
-      </section>
-
-      <section id="tab-results" class="tab-panel hidden space-y-6">
-        <div><h2 class="text-xl font-bold">My Application Results</h2><p class="text-sm text-[#94a3b8]">Application records saved in this browser.</p></div>
-        <div id="application-results" class="space-y-3"></div>
-      </section>
-
-      <section id="tab-interview" class="tab-panel hidden space-y-6">
-        <div><h2 class="text-xl font-bold">Interview Room</h2><p class="text-sm text-[#94a3b8]">A structured interview guide for SIU command and interviewers.</p></div>
-        <div class="siu-card rounded-2xl p-5 space-y-3">
-          <h3 class="font-bold">Interview guide</h3>
-          <ol class="list-decimal pl-5 space-y-2 text-sm text-[#94a3b8]">
-            <li>Introduce the interviewers and explain the purpose of the interview.</li>
-            <li>Ask the applicant to describe their role-play experience and availability.</li>
-            <li>Discuss evidence integrity, impartiality, teamwork, and confidentiality.</li>
-            <li>Present a scenario and ask the applicant to explain their decision-making.</li>
-            <li>Allow the applicant to ask questions, then record a fair, evidence-based assessment.</li>
-          </ol>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#f1f5f9]">SIU Command &amp; Training Toolkit</h2>
+          <p class="text-sm sm:text-base text-[#94a3b8] max-w-3xl leading-relaxed">
+            Central operational hub for Headquarters, Investigative Unit, and Tactical Unit personnel. Manage cases, review SOPs, log radio traffic, coordinate undercover operations, submit applications, and grade candidates uniformly on a 7-question <span class="text-[#f1f5f9] font-semibold tabular-nums">/70</span> rubric.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button onclick="switchTab('apply')" class="px-4 py-2.5 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-xs sm:text-sm font-semibold text-white transition">Apply to SIU</button>
+            <button onclick="switchTab('cases')" class="px-4 py-2.5 rounded-xl bg-[#060709] siu-border hover:border-white/20 text-xs sm:text-sm font-semibold text-[#f1f5f9] transition">Open Cases</button>
+            <button onclick="switchTab('grader')" class="px-4 py-2.5 rounded-xl bg-[#060709] siu-border hover:border-white/20 text-xs sm:text-sm font-semibold text-[#f59e0b] transition">Application Grader (/70)</button>
+            <a href="https://discord.gg/ETguB7BN7" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-[#060709] siu-border hover:border-white/20 text-xs sm:text-sm font-semibold text-[#94a3b8] hover:text-white transition">Join SIU Discord</a>
+          </div>
         </div>
-        <form onsubmit="saveInterviewNote(event)" class="siu-card rounded-2xl p-5 space-y-3">
-          <h3 class="font-bold">Interview notes</h3>
-          <input id="int-applicant" required class="siu-input w-full rounded-xl px-3 py-2 text-xs" placeholder="Applicant name">
-          <textarea id="int-notes" required rows="4" class="siu-input w-full rounded-xl px-3 py-2 text-xs" placeholder="Notes and follow-up actions"></textarea>
-          <button class="px-4 py-2 rounded-xl bg-[#3b82f6] text-xs font-semibold">Save Notes</button>
-        </form>
-        <div id="interview-notes" class="space-y-3"></div>
+
+        <!-- Live KPI Stats -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="siu-card rounded-2xl p-5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8]">Open Cases</div>
+            <div id="kpi-open-cases" class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#f1f5f9] tabular-nums">0</div>
+          </div>
+          <div class="siu-card rounded-2xl p-5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8]">Pending Apps</div>
+            <div id="kpi-pending-apps" class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#f59e0b] tabular-nums">0</div>
+          </div>
+          <div class="siu-card rounded-2xl p-5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8]">Upcoming Events</div>
+            <div id="kpi-events" class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#3b82f6] tabular-nums">0</div>
+          </div>
+          <div class="siu-card rounded-2xl p-5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8]">Saved Recordings</div>
+            <div id="kpi-recordings" class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#f1f5f9] tabular-nums">0</div>
+          </div>
+        </div>
+
+        <!-- 3 Internal Divisions Quick View -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="siu-card rounded-2xl p-5 space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#f59e0b]">Headquarters</div>
+            <div class="text-sm font-bold text-[#f1f5f9]">Ollie</div>
+            <div class="text-xs text-[#94a3b8]">Founder of SIU • Callsign: <span class="tabular-nums text-[#f1f5f9] font-semibold">OWNR-1</span></div>
+          </div>
+          <div class="siu-card rounded-2xl p-5 space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#3b82f6]">Investigative Unit</div>
+            <div class="text-sm font-bold text-[#f1f5f9]">NorthernEnforcement</div>
+            <div class="text-xs text-[#94a3b8]">Commander • Callsign: <span class="tabular-nums text-[#f1f5f9] font-semibold">INV-11</span></div>
+            <div class="pt-2 border-t border-white/[0.06]">
+              <div class="text-sm font-bold text-[#f1f5f9]">DC. October (meme)</div>
+              <div class="text-xs text-[#94a3b8]">Deputy Commander • Callsign: <span class="tabular-nums text-[#f1f5f9] font-semibold">INV-12</span></div>
+            </div>
+          </div>
+          <div class="siu-card rounded-2xl p-5 space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#94a3b8]">Tactical Unit</div>
+            <div class="text-sm font-bold text-[#f1f5f9]">JohannEulenberg</div>
+            <div class="text-xs text-[#94a3b8]">Commander • Callsign: <span class="tabular-nums text-[#f1f5f9]">TBD</span></div>
+          </div>
+        </div>
       </section>
 
-      <section id="tab-grader" class="tab-panel hidden space-y-6">
-        <div><h2 class="text-xl font-bold">Application Grader</h2><p class="text-sm text-[#94a3b8]">Seven criteria, each scored from 0–10. Use consistent evidence-based scoring.</p></div>
-        <form onsubmit="gradeApplication(event)" class="siu-card rounded-2xl p-5 space-y-4">
-          <input id="grade-name" required class="siu-input w-full rounded-xl px-3 py-2 text-xs" placeholder="Applicant name">
-          <div id="grade-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-          <label class="block text-xs text-[#94a3b8]">Reviewer notes<textarea id="grade-notes" rows="3" maxlength="1200" class="siu-input mt-1 w-full rounded-xl px-3 py-2 text-xs" placeholder="Explain the score and any concerns."></textarea></label>
-          <div class="flex items-center justify-between"><span class="text-sm text-[#94a3b8]">Total score</span><strong id="grade-total" class="text-2xl text-[#f59e0b] tabular-nums">0 / 70</strong></div>
-          <button class="px-4 py-2 rounded-xl bg-[#3b82f6] text-xs font-semibold">Save Grade</button>
-        </form>
-        <div id="grade-history" class="space-y-3"></div>
+      <!-- 2. CHAIN OF COMMAND -->
+      <section id="tab-coc" class="tab-panel hidden space-y-6">
+        <div class="siu-card rounded-2xl p-6 space-y-6">
+          <div>
+            <h2 class="text-xl font-bold text-[#f1f5f9]">SIU Chain of Command</h2>
+            <p class="text-sm text-[#94a3b8]">Official reporting structure across all three internal SIU divisions.</p>
+          </div>
+          <!-- Tier 1: HQ -->
+          <div class="flex justify-center">
+            <div class="w-full max-w-md rounded-2xl bg-[#060709] border border-[#f59e0b]/40 p-5 text-center space-y-1">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#f59e0b]">Tier 1 • Headquarters</div>
+              <div class="text-lg font-extrabold text-[#f1f5f9]">Ollie</div>
+              <div class="text-xs text-[#94a3b8]">Founder of SIU • Callsign: <span class="tabular-nums text-[#f1f5f9] font-semibold">OWNR-1</span></div>
+            </div>
+          </div>
+          <div class="flex justify-center"><div class="w-px h-6 bg-white/15"></div></div>
+          <!-- Tier 2: Unit Commanders -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-[#060709] border border-[#3b82f6]/40 p-5 space-y-3">
+              <div class="text-center space-y-1">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#3b82f6]">Investigative Unit • Commander</div>
+                <div class="text-base font-bold text-[#f1f5f9]">NorthernEnforcement</div>
+                <div class="text-xs text-[#94a3b8]">Callsign: <span class="tabular-nums text-[#f1f5f9] font-semibold">INV-11</span></div>
+              </div>
+              <div class="pt-3 border-t border-white/[0.08] text-center space-y-1">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#94a3b8]">Deputy Commander</div>
+                <div class="text-base font-bold text-[#f1f5f9]">DC. October (meme)</div>
+                <div class="text-xs text-[#94a3b8]">Callsign: <span class="tabular-nums text-[#f1f5f9] font-semibold">INV-12</span></div>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-[#060709] siu-border p-5 flex flex-col justify-center text-center space-y-1">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#94a3b8]">Tactical Unit • Commander</div>
+              <div class="text-base font-bold text-[#f1f5f9]">JohannEulenberg</div>
+              <div class="text-xs text-[#94a3b8]">Callsign: <span class="tabular-nums text-[#f1f5f9]">TBD</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="siu-card rounded-2xl p-5 space-y-2 text-xs sm:text-sm text-[#94a3b8]">
+          <div class="font-bold text-[#f1f5f9]">Escalation Rules</div>
+          <p>1. Operational questions, case reviews, and routine reports go to your <strong class="text-[#f1f5f9]">Unit Deputy Commander / Commander</strong> first.</p>
+          <p>2. Inter-agency disputes (USMS/FPS) are moved to private channels and escalated to <strong class="text-[#f1f5f9]">Command</strong>—never argued publicly.</p>
+          <p>3. Policy changes, high-profile warrants, or conflicts involving Unit Command escalate directly to <strong class="text-[#f1f5f9]">Headquarters (Ollie | OWNR-1)</strong>.</p>
+        </div>
       </section>
-"""
 
-html = html.replace(
-'''      <!-- 14. APPLICATION CENTER -->
+      <!-- 3. NEWSLETTER -->
+      <section id="tab-newsletter" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-[#f1f5f9]">SIU Command Newsletter</h2>
+            <p class="text-sm text-[#94a3b8]">Bulletins, policy updates, and operational advisories.</p>
+          </div>
+          <button onclick="document.getElementById('nl-form').classList.toggle('hidden')" class="px-4 py-2 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white shrink-0">+ Publish New Issue</button>
+        </div>
+        <div id="nl-pinned"></div>
+        <form id="nl-form" onsubmit="publishNewsletter(event)" class="hidden siu-card rounded-2xl p-5 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="nl-title" required placeholder="Issue Title" class="siu-input rounded-xl px-3.5 py-2.5 text-sm sm:col-span-2" />
+            <select id="nl-cat" class="siu-input rounded-xl px-3.5 py-2.5 text-sm">
+              <option>Update</option><option>Policy</option><option>Op Advisory</option><option>Promotion</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <select id="nl-author" class="siu-input rounded-xl px-3.5 py-2.5 text-sm">
+              <option>DC. October | INV-12</option>
+              <option>Ollie | OWNR-1</option>
+              <option>NorthernEnforcement | INV-11</option>
+              <option>JohannEulenberg | TBD</option>
+            </select>
+            <label class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#060709] siu-border text-xs text-[#f1f5f9] cursor-pointer">
+              <input id="nl-pin" type="checkbox" class="w-4 h-4 accent-[#f59e0b]" /> Pin as Command Bulletin
+            </label>
+          </div>
+          <textarea id="nl-body" required rows="3" placeholder="Bulletin details..." class="siu-input w-full rounded-xl px-3.5 py-2.5 text-sm"></textarea>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="document.getElementById('nl-form').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-[#060709] siu-border text-xs text-[#94a3b8]">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#3b82f6] text-xs font-semibold text-white">Publish</button>
+          </div>
+        </form>
+        <div id="nl-feed" class="space-y-4"></div>
+      </section>
+
+      <!-- 4. CALENDAR -->
+      <section id="tab-calendar" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-[#f1f5f9]">Operations Calendar</h2>
+            <p class="text-sm text-[#94a3b8]">Trainings, joint ops, UC briefings, and command meetings.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="shiftCalMonth(-1)" class="px-3 py-1.5 rounded-lg bg-[#0d1015] siu-border text-xs font-semibold hover:bg-white/5">&larr;</button>
+            <span id="cal-label" class="px-3 py-1.5 rounded-lg bg-[#060709] siu-border text-xs font-bold min-w-[140px] text-center tabular-nums"></span>
+            <button onclick="shiftCalMonth(1)" class="px-3 py-1.5 rounded-lg bg-[#0d1015] siu-border text-xs font-semibold hover:bg-white/5">&rarr;</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 siu-card rounded-2xl p-4">
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase text-[#64748b] mb-2">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div id="cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+          </div>
+          <div class="space-y-4">
+            <div class="siu-card rounded-2xl p-5 space-y-3">
+              <h3 id="cal-day-title" class="text-sm font-bold text-[#f1f5f9] tabular-nums">Events</h3>
+              <div id="cal-day-list" class="space-y-2 max-h-[200px] overflow-y-auto"></div>
+            </div>
+            <form onsubmit="addCalEvent(event)" class="siu-card rounded-2xl p-5 space-y-3">
+              <h3 class="text-sm font-bold text-[#f1f5f9]">Add Event</h3>
+              <input id="ev-title" required placeholder="Event Title" class="siu-input w-full rounded-xl px-3 py-2 text-xs" />
+              <div class="grid grid-cols-2 gap-2">
+                <input id="ev-date" required type="date" class="siu-input w-full rounded-xl px-3 py-2 text-xs tabular-nums" />
+                <input id="ev-time" required placeholder="7:00 PM AST" class="siu-input w-full rounded-xl px-3 py-2 text-xs tabular-nums" />
+              </div>
+              <input id="ev-lead" required placeholder="Host / Unit" class="siu-input w-full rounded-xl px-3 py-2 text-xs" />
+              <button type="submit" class="w-full py-2 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white">Save Event</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. SOP & HANDBOOK -->
+      <section id="tab-sop" class="tab-panel hidden space-y-6">
+        <div>
+          <h2 class="text-xl font-bold text-[#f1f5f9]">SOP &amp; Handbook</h2>
+          <p class="text-sm text-[#94a3b8]">Core standards, engagement rules, disciplinary ladder, and 10-codes.</p>
+        </div>
+        <div id="sop-accordions" class="space-y-3"></div>
+        <div class="siu-card rounded-2xl overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-white/[0.08] font-bold text-sm text-[#f1f5f9]">10-Code Quick Reference</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-[#060709] text-[#94a3b8] text-[11px] uppercase border-b border-white/[0.08]">
+                <tr><th class="px-5 py-3">Code</th><th class="px-5 py-3">Meaning</th><th class="px-5 py-3">Usage</th></tr>
+              </thead>
+              <tbody class="divide-y divide-white/[0.06] text-[#f1f5f9]">
+                <tr><td class="px-5 py-2.5 font-mono text-[#3b82f6] tabular-nums">10-4</td><td class="px-5 py-2.5">Acknowledged</td><td class="px-5 py-2.5 text-[#94a3b8]">Message received</td></tr>
+                <tr><td class="px-5 py-2.5 font-mono text-[#3b82f6] tabular-nums">10-7</td><td class="px-5 py-2.5">Out of Service</td><td class="px-5 py-2.5 text-[#94a3b8]">Off duty / unavailable</td></tr>
+                <tr><td class="px-5 py-2.5 font-mono text-[#3b82f6] tabular-nums">10-8</td><td class="px-5 py-2.5">In Service</td><td class="px-5 py-2.5 text-[#94a3b8]">On duty / available</td></tr>
+                <tr><td class="px-5 py-2.5 font-mono text-[#3b82f6] tabular-nums">10-20</td><td class="px-5 py-2.5">Location</td><td class="px-5 py-2.5 text-[#94a3b8]">Current position</td></tr>
+                <tr><td class="px-5 py-2.5 font-mono text-[#3b82f6] tabular-nums">10-23</td><td class="px-5 py-2.5">On Scene</td><td class="px-5 py-2.5 text-[#94a3b8]">Arrived at incident</td></tr>
+                <tr><td class="px-5 py-2.5 font-mono text-[#f59e0b] tabular-nums">10-99</td><td class="px-5 py-2.5">Emergency</td><td class="px-5 py-2.5 text-[#94a3b8]">Immediate backup, clear channel</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. FIELD DUTIES -->
+      <section id="tab-field-duties" class="tab-panel hidden space-y-6">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-[#f1f5f9]">Field Duties of an SIU Agent</h2>
+            <p class="text-sm text-[#94a3b8]">6-phase operational responsibilities and interactive Shift Checklist.</p>
+          </div>
+          <button onclick="resetShiftChecks()" class="px-3.5 py-2 rounded-xl bg-[#0d1015] siu-border text-xs font-semibold hover:bg-white/5 shrink-0">Reset Shift</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="siu-card rounded-2xl p-5 space-y-1.5"><div class="text-[11px] font-bold text-[#3b82f6]">Phase 01</div><div class="font-bold text-sm">Scene Preservation</div><p class="text-xs text-[#94a3b8]">Secure perimeter, clear non-essential units, and preserve physical/video evidence on 10-23.</p></div>
+          <div class="siu-card rounded-2xl p-5 space-y-1.5"><div class="text-[11px] font-bold text-[#3b82f6]">Phase 02</div><div class="font-bold text-sm">Witness Interviews</div><p class="text-xs text-[#94a3b8]">Separate witnesses immediately, log verbatim statements, and stay calm under pressure.</p></div>
+          <div class="siu-card rounded-2xl p-5 space-y-1.5"><div class="text-[11px] font-bold text-[#f59e0b]">Phase 03</div><div class="font-bold text-sm">Surveillance &amp; UC Ops</div><p class="text-xs text-[#94a3b8]">Protect OPSEC, avoid blowing CI cover, and get Command greenlight before buys/raids.</p></div>
+          <div class="siu-card rounded-2xl p-5 space-y-1.5"><div class="text-[11px] font-bold text-[#3b82f6]">Phase 04</div><div class="font-bold text-sm">Evidence Handling</div><p class="text-xs text-[#94a3b8]">Collect full unclipped footage from start to finish with exact matching timestamps.</p></div>
+          <div class="siu-card rounded-2xl p-5 space-y-1.5"><div class="text-[11px] font-bold text-[#f59e0b]">Phase 05</div><div class="font-bold text-sm">Inter-Agency Coordination</div><p class="text-xs text-[#94a3b8]">Work cleanly with USMS/FPS; resolve jurisdiction disputes privately via Command.</p></div>
+          <div class="siu-card rounded-2xl p-5 space-y-1.5"><div class="text-[11px] font-bold text-[#3b82f6]">Phase 06</div><div class="font-bold text-sm">Post-Op Reporting</div><p class="text-xs text-[#94a3b8]">Update the Cases tab with outcomes, callsigns, and After-Action Reviews.</p></div>
+        </div>
+        <div class="siu-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-[#f1f5f9]">Shift Duty Checklist</h3>
+            <span id="shift-pct" class="text-xs font-bold text-[#3b82f6] tabular-nums">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[#060709] overflow-hidden"><div id="shift-bar" class="h-full bg-[#3b82f6] transition-all" style="width:0%"></div></div>
+          <div id="shift-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- 7. CASE FILE CHECKLIST -->
+      <section id="tab-checklist" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-[#f1f5f9]">Case File Pre-Submission Checklist</h2>
+            <p class="text-sm text-[#94a3b8]">Verify every requirement before submitting to Command.</p>
+          </div>
+          <button onclick="copyCaseChecklist()" class="px-4 py-2 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white shrink-0">Copy Discord Markdown</button>
+        </div>
+        <div class="siu-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-[#94a3b8]">Completion Progress</span>
+            <span id="cf-pct" class="font-bold text-[#f59e0b] tabular-nums">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[#060709] overflow-hidden"><div id="cf-bar" class="h-full bg-[#f59e0b] transition-all" style="width:0%"></div></div>
+          <div id="cf-items" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- 8. UC MAFIA OP BRIEFING -->
+      <section id="tab-uc-op" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-[#f1f5f9]">UC Mafia Op Briefing</h2>
+            <p class="text-sm text-[#94a3b8]">Two-phase undercover operation protocol and rules of engagement.</p>
+          </div>
+          <button onclick="copyText('**__SIU UC MAFIA OP BRIEFING__**\n**Phase 1:** Intel & Surveillance (no premature arrests, unclipped footage required, private SIU channels only).\n**Phase 2:** Takedown & Evidence Securing (Command greenlight, Tactical breach lead, full timestamped log).\n— *DC. October | INV-12*', 'Briefing copied!')" class="px-4 py-2 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white shrink-0">Copy Briefing</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="siu-card rounded-2xl p-5 space-y-2">
+            <div class="text-[11px] font-bold uppercase text-[#f59e0b]">Phase 1 • Intel &amp; Surveillance</div>
+            <ul class="text-xs sm:text-sm text-[#94a3b8] space-y-1.5 list-disc pl-4">
+              <li>Maintain undercover cover; log plates, aliases, and stash locations.</li>
+              <li>Do not execute premature stops or blow informant cover.</li>
+              <li>Keep all recordings unclipped with visible timestamps.</li>
+              <li>Restrict intelligence strictly to private SIU channels.</li>
+            </ul>
+          </div>
+          <div class="siu-card rounded-2xl p-5 space-y-2">
+            <div class="text-[11px] font-bold uppercase text-[#3b82f6]">Phase 2 • Takedown &amp; Evidence</div>
+            <ul class="text-xs sm:text-sm text-[#94a3b8] space-y-1.5 list-disc pl-4">
+              <li>Confirm Command greenlight from HQ / Unit Commanders.</li>
+              <li>Tactical Unit (JohannEulenberg) leads entry &amp; perimeter security.</li>
+              <li>Investigative Unit handles suspect interviews and evidence logs.</li>
+              <li>Submit complete After-Action Review to Cases immediately.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. CASES (OPEN & REGISTER MERGED) -->
+      <section id="tab-cases" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-[#f1f5f9]">Cases Registry</h2>
+            <p class="text-sm text-[#94a3b8]">Unified Open Cases &amp; Master Register with live status filters.</p>
+          </div>
+          <button onclick="openCaseForm()" class="px-4 py-2 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white shrink-0">+ New Case</button>
+        </div>
+
+        <form id="case-form" onsubmit="saveNewCase(event)" class="hidden siu-card rounded-2xl p-5 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="c-id" required placeholder="SIU-2026-004" class="siu-input rounded-xl px-3 py-2 text-xs font-mono tabular-nums" />
+            <input id="c-title" required placeholder="Case Title" class="siu-input rounded-xl px-3 py-2 text-xs sm:col-span-2" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="c-lead" required placeholder="Lead Agent" class="siu-input rounded-xl px-3 py-2 text-xs" />
+            <select id="c-unit" class="siu-input rounded-xl px-3 py-2 text-xs"><option>Investigative</option><option>Tactical</option><option>Joint</option></select>
+            <select id="c-status" class="siu-input rounded-xl px-3 py-2 text-xs"><option>Open</option><option>Under Review</option><option>Closed</option></select>
+          </div>
+          <textarea id="c-notes" required rows="2" placeholder="Notes / Evidence summary..." class="siu-input w-full rounded-xl px-3 py-2 text-xs"></textarea>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="document.getElementById('case-form').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-[#060709] siu-border text-xs text-[#94a3b8]">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#3b82f6] text-xs font-semibold text-white">Save Case</button>
+          </div>
+        </form>
+
+        <div class="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+          <div class="flex flex-wrap gap-1.5" id="case-filter-pills">
+            <button onclick="setCaseFilter('All')" data-filter="All" class="cf-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">All</button>
+            <button onclick="setCaseFilter('Open')" data-filter="Open" class="cf-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">Open</button>
+            <button onclick="setCaseFilter('Under Review')" data-filter="Under Review" class="cf-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">Under Review</button>
+            <button onclick="setCaseFilter('Closed')" data-filter="Closed" class="cf-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">Closed</button>
+          </div>
+          <input id="case-search" oninput="renderCases()" placeholder="Search ID, title, lead..." class="siu-input rounded-xl px-3.5 py-2 text-xs sm:w-64" />
+        </div>
+
+        <div id="cases-list" class="space-y-3"></div>
+      </section>
+
+      <!-- 10. RADIO COMMS -->
+      <section id="tab-radio-comms" class="tab-panel hidden space-y-6">
+        <h2 class="text-xl font-bold text-[#f1f5f9]">Radio Communications</h2>
+        <div class="siu-card rounded-2xl overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-white/[0.08] text-sm font-bold">Encrypted Frequency Directory</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-[#060709] text-[#94a3b8] text-[11px] uppercase border-b border-white/[0.08]">
+                <tr><th class="px-5 py-3">Channel</th><th class="px-5 py-3">Frequency</th><th class="px-5 py-3">Designation</th><th class="px-5 py-3">Access</th></tr>
+              </thead>
+              <tbody class="divide-y divide-white/[0.06] tabular-nums">
+                <tr><td class="px-5 py-2.5 font-mono text-[#3b82f6]">CH-1</td><td class="px-5 py-2.5 font-mono">154.900 MHz</td><td class="px-5 py-2.5">Main Dispatch</td><td class="px-5 py-2.5 text-[#94a3b8]">Open</td></tr>
+                <tr><td class="px-5 py-2.5 font-mono text-[#3b82f6]">CH-2</td><td class="px-5 py-2.5 font-mono">460.125 MHz</td><td class="px-5 py-2.5">SIU Investigative</td><td class="px-5 py-2.5 text-[#f59e0b]">Encrypted</td></tr>
+                <tr><td class="px-5 py-2.5 font-mono text-[#3b82f6]">CH-3</td><td class="px-5 py-2.5 font-mono">460.375 MHz</td><td class="px-5 py-2.5">Tactical Ops</td><td class="px-5 py-2.5 text-[#f59e0b]">Restricted</td></tr>
+                <tr><td class="px-5 py-2.5 font-mono text-[#3b82f6]">CH-4</td><td class="px-5 py-2.5 font-mono">462.550 MHz</td><td class="px-5 py-2.5">UC / Surveillance</td><td class="px-5 py-2.5 text-[#f59e0b]">OPSEC Only</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="siu-card rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-[#f1f5f9]">Transmission Builder</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <select id="rt-ch" oninput="buildRadioLog()" class="siu-input rounded-xl px-3 py-2 text-xs"><option>CH-2 SIU Investigative</option><option>CH-1 Main Dispatch</option><option>CH-3 Tactical Ops</option><option>CH-4 UC/Surveillance</option></select>
+            <input id="rt-cs" oninput="buildRadioLog()" value="INV-12" placeholder="Callsign" class="siu-input rounded-xl px-3 py-2 text-xs tabular-nums" />
+            <input id="rt-code" oninput="buildRadioLog()" value="10-23" placeholder="Code" class="siu-input rounded-xl px-3 py-2 text-xs tabular-nums" />
+          </div>
+          <input id="rt-msg" oninput="buildRadioLog()" placeholder="Location & brief message..." class="siu-input w-full rounded-xl px-3 py-2 text-xs" />
+          <div id="rt-preview" class="p-3 rounded-xl bg-[#060709] siu-border font-mono text-xs text-[#3b82f6] tabular-nums"></div>
+          <button onclick="copyText(document.getElementById('rt-preview').textContent, 'Radio log copied!')" class="px-4 py-2 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white">Copy Discord Radio Log</button>
+        </div>
+      </section>
+
+      <!-- 11. RADIO RECORDINGS -->
+      <section id="tab-radio-recordings" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-[#f1f5f9]">Radio Recordings</h2>
+            <p class="text-sm text-[#94a3b8]">Audio logs with simulated playback and transcripts.</p>
+          </div>
+          <button onclick="document.getElementById('rec-form').classList.toggle('hidden')" class="px-4 py-2 rounded-xl bg-[#3b82f6] text-xs font-semibold text-white shrink-0">+ Log New Recording</button>
+        </div>
+        <form id="rec-form" onsubmit="saveRecording(event)" class="hidden siu-card rounded-2xl p-5 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="rec-case" required placeholder="Case ID (SIU-2026-001)" class="siu-input rounded-xl px-3 py-2 text-xs tabular-nums" />
+            <input id="rec-cs" required placeholder="Callsigns" class="siu-input rounded-xl px-3 py-2 text-xs" />
+            <select id="rec-status" class="siu-input rounded-xl px-3 py-2 text-xs"><option>Active Evidence</option><option>Archived</option><option>Flagged</option></select>
+          </div>
+          <textarea id="rec-trans" required rows="2" placeholder="Transcript..." class="siu-input w-full rounded-xl px-3 py-2 text-xs"></textarea>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="document.getElementById('rec-form').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-[#060709] siu-border text-xs text-[#94a3b8]">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#3b82f6] text-xs font-semibold text-white">Save</button>
+          </div>
+        </form>
+        <div class="flex flex-wrap gap-3">
+          <input id="rec-q" oninput="renderRecordings()" placeholder="Search case ID or transcript..." class="siu-input flex-1 min-w-[200px] rounded-xl px-3.5 py-2 text-xs" />
+          <select id="rec-filter" onchange="renderRecordings()" class="siu-input rounded-xl px-3 py-2 text-xs"><option>All</option><option>Active Evidence</option><option>Archived</option><option>Flagged</option></select>
+        </div>
+        <div id="rec-list" class="space-y-3"></div>
+      </section>
+
+      <!-- 12. MESSAGE HIGH COMMAND -->
+      <section id="tab-hc-message" class="tab-panel hidden space-y-6">
+        <h2 class="text-xl font-bold text-[#f1f5f9]">Message High Command</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <form onsubmit="sendHcMessage(event)" class="siu-card rounded-2xl p-5 space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <select id="hc-to" class="siu-input rounded-xl px-3 py-2 text-xs">
+                <option>All High Command</option><option>Ollie | OWNR-1 (HQ / Founder)</option><option>NorthernEnforcement | INV-11</option><option>DC. October | INV-12</option><option>JohannEulenberg | TBD</option>
+              </select>
+              <select id="hc-pri" class="siu-input rounded-xl px-3 py-2 text-xs"><option>Routine</option><option>Priority</option><option>Urgent</option></select>
+            </div>
+            <input id="hc-subj" required placeholder="Subject" class="siu-input w-full rounded-xl px-3 py-2 text-xs" />
+            <textarea id="hc-body" required rows="4" placeholder="Message details..." class="siu-input w-full rounded-xl px-3 py-2 text-xs"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white">Send Internal Message</button>
+          </form>
+          <div class="siu-card rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-[#f1f5f9]">Sent Messages Log</h3>
+            <div id="hc-log" class="space-y-2.5 max-h-[320px] overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13. SUGGESTIONS / FEEDBACK -->
+      <section id="tab-suggestions" class="tab-panel hidden space-y-6">
+        <h2 class="text-xl font-bold text-[#f1f5f9]">Suggestions / Feedback</h2>
+        <form onsubmit="submitSuggestion(event)" class="siu-card rounded-2xl p-5 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <select id="sug-cat" class="siu-input rounded-xl px-3 py-2 text-xs"><option>Operations</option><option>Training</option><option>SOP / Policy</option><option>Website UI</option></select>
+            <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#060709] siu-border text-xs cursor-pointer">
+              <input id="sug-anon" type="checkbox" class="w-4 h-4 accent-[#3b82f6]" /> Submit Anonymously
+            </label>
+          </div>
+          <textarea id="sug-text" required rows="2" placeholder="Share your idea or feedback..." class="siu-input w-full rounded-xl px-3 py-2 text-xs"></textarea>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#3b82f6] text-xs font-semibold text-white">Post Suggestion</button>
+        </form>
+        <div id="sug-list" class="space-y-3"></div>
+      </section>
+
+      <!-- 14. APPLICATION CENTER -->
       <section id="tab-apply" class="tab-panel hidden space-y-6">
         <div>
           <h2 class="text-xl font-bold text-[#f1f5f9]">Application Center</h2>
           <p class="text-sm text-[#94a3b8]">Apply directly to the Special Investigations Unit.</p>
         </div>
-      </section>''',
-apply_replacement
-)
+      </section>
 
-# Replace the original minimal script with a complete, defensive client-side implementation.
-script = r"""
-  <script>
-    'use strict';
-
-    const TAB_TITLES = {
-      welcome:'Welcome','about-us':'About Us',coc:'Chain of Command',newsletter:'Newsletter',
-      calendar:'Calendar',sop:'SOP & Handbook','field-duties':'Field Duties',checklist:'Case File Checklist',
-      'uc-op':'UC Mafia Op Briefing',cases:'Cases Registry','radio-comms':'Radio Comms',
-      'radio-recordings':'Radio Recordings','hc-message':'Message High Command',
-      suggestions:'Suggestions / Feedback',apply:'Application Center',results:'My Application Results',
-      interview:'Interview Room',grader:'Application Grader (/70)'
-    };
-
-    const STORE_KEY = 'siu-portal-v2';
-    const state = {
-      cases: [], events: [], newsletters: [], recordings: [], messages: [], suggestions: [],
-      applications: [], grades: [], interviews: [], shiftChecks: [], caseChecks: [],
-      caseFilter: 'All', calendarDate: new Date(), selectedDate: localDate(new Date())
-    };
-    const SHIFT_ITEMS = [
-      'Review current SIU bulletins and policy updates','Confirm radio and communications readiness',
-      'Review assigned cases and outstanding actions','Confirm evidence and recording records are organized',
-      'Coordinate with the appropriate unit supervisor','Complete end-of-shift updates and handover'
-    ];
-    const CASE_ITEMS = [
-      'Case ID, title, unit, and lead agent are recorded','Incident summary and relevant timeline are included',
-      'All available footage is complete and timestamped','Witness statements and involved parties are documented',
-      'Evidence references and handling notes are included','Relevant radio logs and recordings are attached or referenced',
-      'Actions taken and outstanding tasks are clearly listed','Reviewing supervisor and submission date are recorded'
-    ];
-    const GRADE_ITEMS = [
-      'Application completeness','Communication and professionalism','Relevant experience',
-      'Judgment and decision-making','Teamwork and reliability','Understanding of SIU standards',
-      'Availability and commitment'
-    ];
-
-    function localDate(d) {
-      const x = new Date(d);
-      return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
-    }
-    function $(id) { return document.getElementById(id); }
-    function safeText(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-    function loadState() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
-        Object.keys(state).forEach(k => {
-          if (Array.isArray(saved[k])) state[k] = saved[k];
-        });
-      } catch (error) { console.warn('SIU data could not be loaded:', error); }
-    }
-    function persist() {
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
-      catch (error) { showToast('Browser storage is unavailable or full.'); }
-      updateDashboard();
-    }
-    function showToast(message) {
-      const toast = $('toast');
-      if (!toast) return;
-      toast.textContent = message;
-      toast.classList.remove('hidden');
-      clearTimeout(showToast.timer);
-      showToast.timer = setTimeout(() => toast.classList.add('hidden'), 2800);
-    }
-    function toggleSidebar(open) {
-      const sidebar = $('sidebar'), backdrop = $('sidebar-backdrop');
-      if (!sidebar || !backdrop) return;
-      sidebar.classList.toggle('-translate-x-full', !open);
-      backdrop.classList.toggle('hidden', !open);
-      document.body.classList.toggle('overflow-hidden', !!open && window.innerWidth < 1024);
-    }
-    function switchTab(tabId) {
-      const target = $('tab-' + tabId);
-      if (!target) { showToast('This section is not available.'); return; }
-      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
-      target.classList.remove('hidden');
-      document.querySelectorAll('.nav-btn').forEach(button => {
-        const active = button.dataset.tab === tabId;
-        button.classList.toggle('bg-[#3b82f6]/15', active);
-        button.classList.toggle('text-[#3b82f6]', active);
-        button.classList.toggle('text-[#94a3b8]', !active);
-        button.classList.toggle('hover:bg-white/5', !active);
-        button.setAttribute('aria-current', active ? 'page' : 'false');
-      });
-      $('header-title').textContent = TAB_TITLES[tabId] || 'SIU Portal';
-      history.replaceState(null, '', '#' + tabId);
-      toggleSidebar(false);
-      if (tabId === 'calendar') renderCalendar();
-      if (tabId === 'cases') renderCases();
-      if (tabId === 'radio-recordings') renderRecordings();
-      if (tabId === 'results') renderApplications();
-      if (tabId === 'grader') renderGrades();
-    }
-    async function copyText(value, message='Copied to clipboard!') {
-      const text = String(value ?? '');
-      try {
-        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
-        else {
-          const area = document.createElement('textarea');
-          area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
-          document.body.appendChild(area); area.select();
-          const copied = document.execCommand('copy'); area.remove();
-          if (!copied) throw new Error('Clipboard copy failed');
-        }
-        showToast(message);
-      } catch (error) { showToast('Copy failed. Check browser permissions.'); }
-    }
-    function updateDashboard() {
-      $('kpi-open-cases').textContent = state.cases.filter(x => x.status === 'Open').length;
-      $('kpi-pending-apps').textContent = state.applications.filter(x => x.status === 'Pending').length;
-      const today = localDate(new Date());
-      $('kpi-events').textContent = state.events.filter(x => x.date >= today).length;
-      $('kpi-recordings').textContent = state.recordings.length;
-    }
-    function emptyState(message) {
-      return `<div class="siu-card rounded-xl p-5 text-sm text-[#94a3b8]">${safeText(message)}</div>`;
-    }
-    function formatDate(value) {
-      if (!value) return 'No date';
-      const d = new Date(value + 'T12:00:00');
-      return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
-    }
-
-    // Cases
-    function openCaseForm() { $('case-form').classList.remove('hidden'); $('c-id').focus(); }
-    function saveNewCase(event) {
-      event.preventDefault();
-      const id = $('c-id').value.trim();
-      if (state.cases.some(c => c.id.toLowerCase() === id.toLowerCase())) { showToast('That case ID already exists.'); return; }
-      state.cases.unshift({id,title:$('c-title').value.trim(),lead:$('c-lead').value.trim(),
-        unit:$('c-unit').value,status:$('c-status').value,notes:$('c-notes').value.trim(),createdAt:new Date().toISOString()});
-      event.target.reset(); event.target.classList.add('hidden'); persist(); renderCases(); showToast('Case saved.');
-    }
-    function setCaseFilter(filter) { state.caseFilter = filter; renderCases(); }
-    function renderCases() {
-      const query = ($('case-search')?.value || '').trim().toLowerCase();
-      const filtered = state.cases.filter(c => (state.caseFilter === 'All' || c.status === state.caseFilter) &&
-        [c.id,c.title,c.lead,c.unit,c.notes].join(' ').toLowerCase().includes(query));
-      document.querySelectorAll('.cf-pill').forEach(b => {
-        const active = b.dataset.filter === state.caseFilter;
-        b.classList.toggle('bg-[#3b82f6]/20',active); b.classList.toggle('text-[#3b82f6]',active);
-        b.classList.toggle('siu-border',!active);
-      });
-      $('cases-list').innerHTML = filtered.length ? filtered.map(c => `
-        <article class="siu-card rounded-xl p-4 space-y-2">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div><div class="text-xs text-[#3b82f6] font-mono">${safeText(c.id)}</div><h3 class="font-bold">${safeText(c.title)}</h3></div>
-            <select aria-label="Case status" onchange="updateCaseStatus('${safeText(c.id)}',this.value)" class="siu-input rounded-lg px-2 py-1 text-xs">
-              ${['Open','Under Review','Closed'].map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}
-            </select>
+      <!-- ABOUT US (SIU) -->
+      <section id="tab-about-us" class="tab-panel hidden space-y-6">
+        <div class="siu-card rounded-2xl p-6 sm:p-8 space-y-4">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#3b82f6]/10 text-[#3b82f6] border border-[#3b82f6]/25">
+            About SIU • Project California
           </div>
-          <div class="text-xs text-[#94a3b8]">${safeText(c.unit)} Unit • Lead: ${safeText(c.lead)} • ${formatDate((c.createdAt||'').slice(0,10))}</div>
-          <p class="text-sm text-[#cbd5e1] whitespace-pre-wrap">${safeText(c.notes)}</p>
-          <div class="flex justify-end"><button onclick="deleteCase('${safeText(c.id)}')" class="text-xs text-red-300 hover:text-red-200">Delete case</button></div>
-        </article>`).join('') : emptyState('No cases match this filter. Add a case to get started.');
-    }
-    function updateCaseStatus(id,status) { const c=state.cases.find(x=>x.id===id); if(c){c.status=status;persist();renderCases();} }
-    function deleteCase(id) { if(!confirm('Delete this case record?')) return; state.cases=state.cases.filter(c=>c.id!==id);persist();renderCases();showToast('Case deleted.'); }
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#f1f5f9]">Special Investigations Unit</h2>
+          <p class="text-sm sm:text-base text-[#94a3b8] max-w-3xl leading-relaxed">
+            The <strong class="text-[#f1f5f9]">Special Investigations Unit (SIU)</strong> is the premier investigative and tactical division of the Project California State Police. Founded by <strong class="text-[#f1f5f9]">Ollie (OWNR-1)</strong>, SIU handles complex internal affairs, high-profile undercover operations, inter-agency case coordination, and specialized tactical deployments with strict integrity and professionalism.
+          </p>
+        </div>
 
-    // Calendar
-    function shiftCalMonth(delta) { state.calendarDate.setMonth(state.calendarDate.getMonth()+delta); renderCalendar(); }
-    function renderCalendar() {
-      const d=state.calendarDate, year=d.getFullYear(), month=d.getMonth();
-      $('cal-label').textContent=d.toLocaleDateString(undefined,{month:'long',year:'numeric'});
-      const first=new Date(year,month,1), offset=first.getDay(), days=new Date(year,month+1,0).getDate();
-      const cells=[];
-      for(let i=0;i<offset;i++) cells.push('<div></div>');
-      for(let day=1;day<=days;day++){
-        const date=localDate(new Date(year,month,day)), has=state.events.some(e=>e.date===date), selected=date===state.selectedDate;
-        cells.push(`<button type="button" onclick="selectCalendarDate('${date}')" class="min-h-11 rounded-lg border ${selected?'border-[#3b82f6] bg-[#3b82f6]/20':'border-white/[0.06] bg-[#060709]'} text-xs hover:border-[#3b82f6]/60">${day}${has?'<span class="block mx-auto mt-1 h-1 w-1 rounded-full bg-[#f59e0b]"></span>':''}</button>`);
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="siu-card rounded-2xl p-5 space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#f59e0b]">Headquarters</div>
+            <div class="text-sm font-bold text-[#f1f5f9]">Command &amp; Oversight</div>
+            <p class="text-xs text-[#94a3b8] leading-relaxed">Sets division policy, approves high-level warrants and undercover operations, and maintains overall standards across SIU.</p>
+          </div>
+          <div class="siu-card rounded-2xl p-5 space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#3b82f6]">Investigative Unit</div>
+            <div class="text-sm font-bold text-[#f1f5f9]">Evidence &amp; Case Work</div>
+            <p class="text-xs text-[#94a3b8] leading-relaxed">Conducts interviews, builds verified case files with unclipped timestamped evidence, and leads internal and external investigations.</p>
+          </div>
+          <div class="siu-card rounded-2xl p-5 space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#94a3b8]">Tactical Unit</div>
+            <div class="text-sm font-bold text-[#f1f5f9]">High-Risk Operations</div>
+            <p class="text-xs text-[#94a3b8] leading-relaxed">Executes high-risk warrants, secures operational perimeters, and supports Investigative teams during Phase 2 takedowns.</p>
+          </div>
+        </div>
+
+        <div class="siu-card rounded-2xl p-6 space-y-3">
+          <h3 class="text-base font-bold text-[#f1f5f9]">Core Standards &amp; Values</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-[#94a3b8]">
+            <div class="p-3.5 rounded-xl bg-[#060709] siu-border">
+              <div class="font-semibold text-[#f1f5f9] mb-1">Impartial Integrity</div>
+              <p>No favors, no bias. Conflicts of interest are disclosed immediately and escalated through the Chain of Command.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#060709] siu-border">
+              <div class="font-semibold text-[#f1f5f9] mb-1">Evidence First</div>
+              <p>Serious charges require unclipped, timestamped footage, full action logs, and multiple witness perspectives.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#060709] siu-border">
+              <div class="font-semibold text-[#f1f5f9] mb-1">Professional Conduct</div>
+              <p>Calm, respectful communication during interviews and inter-agency operations—disputes are always handled privately.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#060709] siu-border">
+              <div class="font-semibold text-[#f1f5f9] mb-1">Strict OPSEC</div>
+              <p>Undercover intelligence and informant identities stay strictly within authorized private SIU channels.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden px-4 py-2.5 rounded-xl bg-[#0d1015] border border-[#3b82f6]/40 text-xs font-semibold text-[#f1f5f9] shadow-2xl"></div>
+
+  <script>
+    const TAB_TITLES = {
+      'welcome': 'Welcome',
+      'about-us': 'About Us',
+      'coc': 'Chain of Command',
+      'newsletter': 'Newsletter',
+      'calendar': 'Calendar',
+      'sop': 'SOP & Handbook',
+      'field-duties': 'Field Duties',
+      'checklist': 'Case File Checklist',
+      'uc-op': 'UC Mafia Op Briefing',
+      'cases': 'Cases Registry',
+      'radio-comms': 'Radio Comms',
+      'radio-recordings': 'Radio Recordings',
+      'hc-message': 'Message High Command',
+      'suggestions': 'Suggestions / Feedback',
+      'apply': 'Application Center',
+      'results': 'My Application Results',
+      'interview': 'Interview Room',
+      'grader': 'Application Grader (/70)'
+    };
+
+    function toggleSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (!sb || !bd) return;
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
       }
-      $('cal-grid').innerHTML=cells.join('');
-      renderCalendarDay();
     }
-    function selectCalendarDate(date) { state.selectedDate=date; renderCalendar(); }
-    function renderCalendarDay() {
-      const list=state.events.filter(e=>e.date===state.selectedDate).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
-      $('cal-day-title').textContent='Events • '+formatDate(state.selectedDate);
-      $('cal-day-list').innerHTML=list.length?list.map(e=>`<div class="rounded-lg bg-[#060709] p-3 text-xs"><div class="font-semibold">${safeText(e.title)}</div><div class="text-[#94a3b8] mt-1">${safeText(e.time)} • ${safeText(e.lead)}</div><button onclick="deleteEvent('${e.id}')" class="mt-2 text-red-300">Remove</button></div>`).join(''):emptyState('No events scheduled for this date.');
-    }
-    function addCalEvent(event) {
-      event.preventDefault();
-      state.events.push({id:crypto.randomUUID?.()||String(Date.now()),title:$('ev-title').value.trim(),date:$('ev-date').value,time:$('ev-time').value.trim(),lead:$('ev-lead').value.trim()});
-      event.target.reset(); persist(); renderCalendar(); showToast('Event added.');
-    }
-    function deleteEvent(id) { if(!confirm('Remove this event?'))return;state.events=state.events.filter(e=>e.id!==id);persist();renderCalendar(); }
 
-    // Newsletter
-    function publishNewsletter(event) {
-      event.preventDefault();
-      state.newsletters.unshift({id:String(Date.now()),title:$('nl-title').value.trim(),category:$('nl-cat').value,
-        author:$('nl-author').value,pinned:$('nl-pin').checked,body:$('nl-body').value.trim(),date:new Date().toISOString()});
-      event.target.reset();event.target.classList.add('hidden');persist();renderNewsletter();showToast('Bulletin published.');
-    }
-    function renderNewsletter() {
-      const itemHTML=n=>`<article class="siu-card rounded-xl p-4 space-y-2"><div class="flex justify-between gap-3"><div><span class="text-[10px] uppercase text-[#3b82f6] font-bold">${safeText(n.category)}</span><h3 class="font-bold">${safeText(n.title)}</h3></div>${n.pinned?'<span class="text-[10px] text-[#f59e0b]">PINNED</span>':''}</div><p class="text-sm text-[#cbd5e1] whitespace-pre-wrap">${safeText(n.body)}</p><div class="text-[11px] text-[#94a3b8]">${safeText(n.author)} • ${new Date(n.date).toLocaleDateString()}</div><button onclick="deleteNewsletter('${n.id}')" class="text-xs text-red-300">Delete</button></article>`;
-      $('nl-pinned').innerHTML=state.newsletters.filter(n=>n.pinned).map(itemHTML).join('');
-      $('nl-feed').innerHTML=state.newsletters.length?state.newsletters.map(itemHTML).join(''):emptyState('No bulletins have been published yet.');
-    }
-    function deleteNewsletter(id){if(!confirm('Delete this bulletin?'))return;state.newsletters=state.newsletters.filter(n=>n.id!==id);persist();renderNewsletter();}
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.remove('hidden');
 
-    // Recordings and communications
-    function saveRecording(event) {
-      event.preventDefault();
-      state.recordings.unshift({id:String(Date.now()),caseId:$('rec-case').value.trim(),callsigns:$('rec-cs').value.trim(),status:$('rec-status').value,transcript:$('rec-trans').value.trim(),date:new Date().toISOString()});
-      event.target.reset();event.target.classList.add('hidden');persist();renderRecordings();showToast('Recording log saved.');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === tabId;
+        btn.classList.toggle('bg-[#3b82f6]/15', active);
+        btn.classList.toggle('text-[#3b82f6]', active);
+        btn.classList.toggle('text-[#94a3b8]', !active);
+        btn.classList.toggle('hover:bg-white/5', !active);
+      });
+
+      const titleEl = document.getElementById('header-title');
+      if (titleEl) titleEl.textContent = TAB_TITLES[tabId] || 'SIU Portal';
+      toggleSidebar(false);
     }
-    function renderRecordings() {
-      const q=($('rec-q')?.value||'').toLowerCase(), filter=$('rec-filter')?.value||'All';
-      const items=state.recordings.filter(r=>(filter==='All'||r.status===filter)&&[r.caseId,r.callsigns,r.transcript].join(' ').toLowerCase().includes(q));
-      $('rec-list').innerHTML=items.length?items.map(r=>`<article class="siu-card rounded-xl p-4 space-y-2"><div class="flex justify-between gap-3"><div class="font-mono text-xs text-[#3b82f6]">${safeText(r.caseId)}</div><span class="text-[11px] text-[#f59e0b]">${safeText(r.status)}</span></div><div class="text-xs text-[#94a3b8]">${safeText(r.callsigns)} • ${new Date(r.date).toLocaleString()}</div><p class="text-sm whitespace-pre-wrap">${safeText(r.transcript)}</p><button onclick="deleteRecording('${r.id}')" class="text-xs text-red-300">Delete log</button></article>`).join(''):emptyState('No recordings match your search.');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
     }
-    function deleteRecording(id){if(!confirm('Delete this recording log?'))return;state.recordings=state.recordings.filter(r=>r.id!==id);persist();renderRecordings();}
+
+    function copyText(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg || 'Copied to clipboard!');
+      } catch (e) {
+        showToast('Could not copy');
+      }
+      document.body.removeChild(ta);
+    }
+
     function buildRadioLog() {
-      const ch=$('rt-ch')?.value||'CH-2 SIU Investigative',cs=$('rt-cs')?.value.trim()||'INV-12',
-        code=$('rt-code')?.value.trim()||'10-23',msg=$('rt-msg')?.value.trim()||'On scene, awaiting further instructions.';
-      const channel=ch.match(/CH-\d+/)?.[0]||ch;
-      $('rt-preview').textContent=`[${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}] [${channel}] ${cs}: ${code} — ${msg}`;
-    }
-    function sendHcMessage(event) {
-      event.preventDefault();
-      state.messages.unshift({id:String(Date.now()),to:$('hc-to').value,priority:$('hc-pri').value,subject:$('hc-subj').value.trim(),body:$('hc-body').value.trim(),date:new Date().toISOString()});
-      event.target.reset();persist();renderMessages();showToast('Message saved to local sent log.');
-    }
-    function renderMessages() {
-      $('hc-log').innerHTML=state.messages.length?state.messages.map(m=>`<div class="rounded-xl bg-[#060709] p-3 text-xs space-y-1"><div class="flex justify-between gap-2"><strong>${safeText(m.subject)}</strong><span class="text-[#f59e0b]">${safeText(m.priority)}</span></div><div class="text-[#94a3b8]">To: ${safeText(m.to)} • ${new Date(m.date).toLocaleString()}</div><p class="whitespace-pre-wrap">${safeText(m.body)}</p></div>`).join(''):emptyState('No messages in this browser yet.');
-    }
-    function submitSuggestion(event) {
-      event.preventDefault();
-      state.suggestions.unshift({id:String(Date.now()),category:$('sug-cat').value,anonymous:$('sug-anon').checked,text:$('sug-text').value.trim(),date:new Date().toISOString()});
-      event.target.reset();persist();renderSuggestions();showToast('Feedback saved locally.');
-    }
-    function renderSuggestions() {
-      $('sug-list').innerHTML=state.suggestions.length?state.suggestions.map(s=>`<article class="siu-card rounded-xl p-4 text-sm space-y-2"><div class="text-xs text-[#3b82f6]">${safeText(s.category)} • ${s.anonymous?'Anonymous':'Submitted in this browser'} • ${new Date(s.date).toLocaleDateString()}</div><p class="whitespace-pre-wrap">${safeText(s.text)}</p></article>`).join(''):emptyState('No feedback submitted yet.');
+      const ch = document.getElementById('rt-ch')?.value || 'CH-2';
+      const cs = document.getElementById('rt-cs')?.value || 'INV-12';
+      const code = document.getElementById('rt-code')?.value || '10-23';
+      const msg = document.getElementById('rt-msg')?.value || 'On scene, awaiting further instructions.';
+      const preview = document.getElementById('rt-preview');
+      if (preview) {
+        const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        preview.textContent = `[${ts}] [${ch}] ${cs}: ${code} — ${msg}`;
+      }
     }
 
-    // Checklists
-    function renderChecks() {
-      const make=(items,values,handler)=>items.map((item,i)=>`<label class="flex items-start gap-3 rounded-xl bg-[#060709] siu-border p-3 text-xs text-[#cbd5e1]"><input type="checkbox" class="mt-0.5 accent-[#3b82f6]" ${values[i]?'checked':''} onchange="${handler}(${i},this.checked)"><span>${safeText(item)}</span></label>`).join('');
-      $('shift-list').innerHTML=make(SHIFT_ITEMS,state.shiftChecks,'setShiftCheck');
-      $('cf-items').innerHTML=make(CASE_ITEMS,state.caseChecks,'setCaseCheck');
-      updateProgress('shift',state.shiftChecks,SHIFT_ITEMS.length);updateProgress('cf',state.caseChecks,CASE_ITEMS.length);
-    }
-    function updateProgress(prefix,values,total) {
-      const count=values.filter(Boolean).length,pct=Math.round(count/total*100);
-      $(prefix+'-pct').textContent=pct+'%';$(prefix+'-bar').style.width=pct+'%';
-    }
-    function setShiftCheck(i,v){state.shiftChecks[i]=v;persist();renderChecks();}
-    function setCaseCheck(i,v){state.caseChecks[i]=v;persist();renderChecks();}
-    function resetShiftChecks(){if(!confirm('Reset the shift checklist?'))return;state.shiftChecks=[];persist();renderChecks();}
-    function copyCaseChecklist(){const text='**SIU CASE FILE CHECKLIST**\n'+CASE_ITEMS.map((x,i)=>(state.caseChecks[i]?'[x] ':'[ ] ')+x).join('\n');copyText(text,'Case checklist copied.');}
-
-    // SOP
-    const SOP_SECTIONS=[
-      ['Professional Standards','Maintain impartiality, respectful communication, and accountability. Follow the chain of command and disclose conflicts of interest.'],
-      ['Evidence & Documentation','Preserve original evidence, keep recordings complete, record timestamps accurately, and document who collected or reviewed each item.'],
-      ['Case Management','Use a unique case ID, identify a lead agent, keep status current, and record material developments in the case file.'],
-      ['Undercover Operations','Protect confidential information, keep operational details within authorized channels, and obtain required command approval before major actions.'],
-      ['Inter-Agency Coordination','Communicate professionally with partner agencies. Resolve disagreements through supervisors and command channels rather than public arguments.'],
-      ['Radio Discipline','Keep transmissions concise, identify your callsign, use the correct channel, and clear the channel for urgent traffic.'],
-      ['Corrective Action','Address concerns proportionately, document decisions, and allow command review before imposing disciplinary outcomes.']
-    ];
-    function renderSOP(){ $('sop-accordions').innerHTML=SOP_SECTIONS.map((s,i)=>`<details class="siu-card rounded-xl p-4"><summary class="cursor-pointer font-semibold text-sm">${safeText(s[0])}</summary><p class="pt-3 text-sm text-[#94a3b8] leading-relaxed">${safeText(s[1])}</p></details>`).join(''); }
-
-    // Recruitment, interviews, and grading
-    function submitApplication(event){
-      event.preventDefault();
-      state.applications.unshift({id:'APP-'+Date.now().toString().slice(-7),name:$('app-name').value.trim(),discord:$('app-discord').value.trim(),unit:$('app-unit').value,availability:$('app-availability').value.trim(),motivation:$('app-motivation').value.trim(),experience:$('app-experience').value.trim(),status:'Pending',date:new Date().toISOString()});
-      event.target.reset();persist();renderApplications();showToast('Application saved in this browser.');
-    }
-    function renderApplications(){
-      $('application-results').innerHTML=state.applications.length?state.applications.map(a=>`<article class="siu-card rounded-xl p-4 space-y-2"><div class="flex justify-between gap-3"><div><div class="text-xs text-[#3b82f6] font-mono">${safeText(a.id)}</div><h3 class="font-bold">${safeText(a.name)}</h3></div><span class="text-xs text-[#f59e0b]">${safeText(a.status)}</span></div><p class="text-xs text-[#94a3b8]">${safeText(a.unit)} • ${safeText(a.discord)} • ${new Date(a.date).toLocaleDateString()}</p><p class="text-sm whitespace-pre-wrap">${safeText(a.motivation)}</p></article>`).join(''):emptyState('No applications saved in this browser.');
-    }
-    function saveInterviewNote(event){
-      event.preventDefault();state.interviews.unshift({name:$('int-applicant').value.trim(),notes:$('int-notes').value.trim(),date:new Date().toISOString()});
-      event.target.reset();persist();renderInterviews();showToast('Interview notes saved.');
-    }
-    function renderInterviews(){
-      $('interview-notes').innerHTML=state.interviews.length?state.interviews.map(n=>`<article class="siu-card rounded-xl p-4"><strong>${safeText(n.name)}</strong><div class="text-xs text-[#94a3b8] my-1">${new Date(n.date).toLocaleString()}</div><p class="text-sm whitespace-pre-wrap">${safeText(n.notes)}</p></article>`).join(''):emptyState('No interview notes saved.');
-    }
-    function setupGrader(){
-      $('grade-fields').innerHTML=GRADE_ITEMS.map((name,i)=>`<label class="text-xs text-[#94a3b8]">${safeText(name)}<input type="number" id="grade-${i}" min="0" max="10" value="0" required oninput="updateGradeTotal()" class="siu-input mt-1 w-full rounded-xl px-3 py-2"></label>`).join('');
-      updateGradeTotal();
-    }
-    function updateGradeTotal(){
-      const total=GRADE_ITEMS.reduce((sum,_,i)=>sum+Math.max(0,Math.min(10,Number($('grade-'+i)?.value)||0)),0);
-      if($('grade-total'))$('grade-total').textContent=total+' / 70';
-    }
-    function gradeApplication(event){
-      event.preventDefault();const scores=GRADE_ITEMS.map((_,i)=>Number($('grade-'+i).value)||0);
-      state.grades.unshift({name:$('grade-name').value.trim(),scores,total:scores.reduce((a,b)=>a+b,0),notes:$('grade-notes').value.trim(),date:new Date().toISOString()});
-      event.target.reset();setupGrader();persist();renderGrades();showToast('Grade saved.');
-    }
-    function renderGrades(){
-      $('grade-history').innerHTML=state.grades.length?state.grades.map(g=>`<article class="siu-card rounded-xl p-4"><div class="flex justify-between"><strong>${safeText(g.name)}</strong><strong class="text-[#f59e0b]">${g.total}/70</strong></div><p class="text-xs text-[#94a3b8] mt-1">${new Date(g.date).toLocaleString()}</p><p class="text-sm mt-2 whitespace-pre-wrap">${safeText(g.notes||'No reviewer notes.')}</p></article>`).join(''):emptyState('No grades saved yet.');
-    }
-
-    function initialize(){
-      loadState();
-      document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>switchTab(btn.dataset.tab)));
-      renderSOP();renderChecks();renderCalendar();renderCases();renderNewsletter();renderRecordings();
-      renderMessages();renderSuggestions();renderApplications();renderInterviews();setupGrader();renderGrades();buildRadioLog();updateDashboard();
-      const requested=location.hash.slice(1);
-      switchTab(TAB_TITLES[requested]?requested:'welcome');
-      $('ev-date').value=localDate(new Date());
-      document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleSidebar(false);});
-    }
-    document.addEventListener('DOMContentLoaded',initialize);
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-tab');
+          if (tab) switchTab(tab);
+        });
+      });
+      buildRadioLog();
+      switchTab('welcome');
+    });
   </script>
-"""
-# Replace the final script block only.
-html = re.sub(r'  <script>\s*const TAB_TITLES = \{.*?</script>\s*</body>', script + '\n</body>', html, count=1, flags=re.S)
-
-# Small accessibility and interaction improvements.
-html = html.replace('<main class="flex-1', '<main id="main-content" tabindex="-1" class="flex-1')
-html = html.replace('<div id="toast" class="fixed', '<div id="toast" role="status" aria-live="polite" class="fixed')
-html = html.replace('<aside id="sidebar"', '<aside id="sidebar" aria-label="Main navigation"')
-html = html.replace('<nav class="flex-1', '<nav aria-label="Portal sections" class="flex-1')
-
-out = Path("/mnt/data/SIU_Portal_Improved.html")
-out.write_text(html, encoding="utf-8")
-print(f"Created {out.name} ({len(html):,} characters, {html.count(chr(10))+1} lines).")
+</body>
+</html>

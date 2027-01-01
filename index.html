@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIU Command &amp; Training Toolkit — Project California</title>
+  <title>Project California — SIU Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,24 +13,31 @@
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            oled: '#050608',
+            panel: '#0b0e14',
+            card: '#10151f',
+            borderline: '#1e2736'
+          }
         }
       }
     };
   </script>
   <style>
     html, body {
-      background-color: #000000;
+      background-color: #050608;
       color: #f1f5f9;
       font-family: 'Inter', system-ui, sans-serif;
-      scroll-behavior: smooth;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    .siu-border { border: 1px solid rgba(255, 255, 255, 0.08); }
-    .siu-card { background-color: #0d1015; border: 1px solid rgba(255, 255, 255, 0.08); }
+    .siu-card {
+      background-color: #10151f;
+      border: 1px solid #1e2736;
+    }
     .siu-input {
-      background-color: #060709;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background-color: #050608;
+      border: 1px solid #1e2736;
       color: #f1f5f9;
     }
     .siu-input:focus {
@@ -39,616 +46,1088 @@
       box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #000000; }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+    ::-webkit-scrollbar-track { background: #050608; }
+    ::-webkit-scrollbar-thumb { background: #1e2736; border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: #334155; }
-    input[type="range"] { accent-color: #3b82f6; }
   </style>
 </head>
-<body class="bg-black text-[#f1f5f9] min-h-screen antialiased overflow-x-hidden">
+<body class="bg-[#050608] text-zinc-100 min-h-screen antialiased">
 
   <!-- Mobile Sidebar Backdrop -->
   <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden lg:hidden"></div>
 
-  <!-- Fixed Left Sidebar (240px on Desktop, Slide-Over on Mobile) -->
-  <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-[240px] bg-[#08090c] border-r border-white/[0.08] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
-    <!-- Brand -->
-    <div class="h-16 px-4 flex items-center justify-between border-b border-white/[0.08] shrink-0">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-[#3b82f6]/15 border border-[#3b82f6]/35 flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4 text-[#3b82f6]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+  <!-- Portal Sign-In Modal (no quick-bypass button) -->
+  <div id="signin-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#0b0e14] border border-[#1e2736] p-6 sm:p-8 space-y-5 shadow-2xl">
+      <div class="text-center space-y-1.5">
+        <div class="w-11 h-11 mx-auto rounded-xl bg-blue-500/15 border border-blue-500/35 flex items-center justify-center">
+          <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" />
           </svg>
         </div>
-        <div class="min-w-0">
-          <div class="text-xs font-extrabold tracking-wide text-[#f1f5f9] truncate">SIU PORTAL</div>
-          <div class="text-[10px] text-[#94a3b8] truncate">Project California</div>
+        <p class="text-[11px] font-semibold uppercase tracking-widest text-blue-400">Project California • SIU</p>
+        <h2 class="text-xl font-bold text-white">Portal Sign-In</h2>
+        <p class="text-xs text-zinc-400">Enter your Discord username and member type. Your session persists on this device.</p>
+      </div>
+
+      <form onsubmit="handlePortalSignIn(event)" class="space-y-4">
+        <div class="space-y-1">
+          <label for="signin-discord" class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Discord Username</label>
+          <input id="signin-discord" type="text" required placeholder="@username" class="siu-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
-      </div>
-      <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-[#94a3b8] hover:text-white hover:bg-white/5" aria-label="Close menu">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-      </button>
-    </div>
 
-    <!-- Navigation Groups -->
-    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5 text-xs">
-      <!-- 1. Overview & Command -->
-      <div>
-        <div class="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#64748b]">Overview &amp; Command</div>
-        <div class="space-y-0.5">
-          <button data-tab="welcome" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Welcome</button>
-          <button data-tab="about-us" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">About Us</button>
-          <button data-tab="coc" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Chain of Command</button>
-          <button data-tab="newsletter" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Newsletter</button>
-          <button data-tab="calendar" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Calendar</button>
+        <div class="space-y-1">
+          <label for="signin-type" class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Member Type</label>
+          <select id="signin-type" onchange="toggleSignInSIUFields()" class="siu-input w-full rounded-xl px-3.5 py-2.5 text-sm">
+            <option value="General Member">General Member</option>
+            <option value="SIU Division">SIU Division</option>
+          </select>
         </div>
-      </div>
 
-      <!-- 2. Operations & Cases -->
-      <div>
-        <div class="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#64748b]">Operations &amp; Cases</div>
-        <div class="space-y-0.5">
-          <button data-tab="sop" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">SOP &amp; Handbook</button>
-          <button data-tab="field-duties" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Field Duties</button>
-          <button data-tab="checklist" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Case File Checklist</button>
-          <button data-tab="uc-op" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">UC Mafia Op Briefing</button>
-          <button data-tab="cases" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Cases</button>
+        <div id="signin-siu-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label for="signin-callsign" class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Callsign</label>
+            <input id="signin-callsign" type="text" placeholder="e.g. INV-14" class="siu-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div class="space-y-1">
+            <label for="signin-rank" class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Rank</label>
+            <input id="signin-rank" type="text" placeholder="(SIU) Investigator" class="siu-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
         </div>
-      </div>
 
-      <!-- 3. Communications -->
-      <div>
-        <div class="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#64748b]">Communications</div>
-        <div class="space-y-0.5">
-          <button data-tab="radio-comms" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Radio Comms</button>
-          <button data-tab="radio-recordings" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Radio Recordings</button>
-          <button data-tab="hc-message" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Message High Command</button>
-          <button data-tab="suggestions" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Suggestions / Feedback</button>
+        <div class="space-y-1">
+          <label for="signin-code" class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Restricted Access Code (Optional)</label>
+          <input id="signin-code" type="password" placeholder="Owner / Command code only" class="siu-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
-      </div>
 
-      <!-- 4. Recruitment & Grading -->
-      <div>
-        <div class="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#64748b]">Recruitment &amp; Grading</div>
-        <div class="space-y-0.5">
-          <button data-tab="apply" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Application Center</button>
-          <button data-tab="results" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">My Application Results</button>
-          <button data-tab="interview" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">Interview Room</button>
-          <button data-tab="grader" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-lg font-medium text-left transition whitespace-nowrap">
-            <span>Application Grader</span>
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#f59e0b]/15 text-[#f59e0b] border border-[#f59e0b]/30 tabular-nums">/70</span>
-          </button>
-        </div>
-      </div>
-    </nav>
-
-    <!-- Sidebar Footer -->
-    <div class="p-3 border-t border-white/[0.08] shrink-0">
-      <div class="px-2.5 py-2 rounded-lg bg-[#0d1015] siu-border text-[11px]">
-        <div class="text-[#f1f5f9] font-semibold">State Police SIU</div>
-        <div class="text-[#94a3b8] tabular-nums">INV-12 • Active</div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Main Content Shell -->
-  <div class="lg:pl-[240px] min-h-screen flex flex-col">
-    <!-- Top Header Bar -->
-    <header class="sticky top-0 z-30 h-16 bg-[#08090c]/95 backdrop-blur border-b border-white/[0.08] px-4 sm:px-6 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 min-w-0">
-        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg bg-[#0d1015] siu-border text-[#f1f5f9] hover:bg-white/5 shrink-0" aria-label="Open menu">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <button type="submit" class="w-full rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 text-sm transition">
+          Enter Portal
         </button>
-        <div class="min-w-0">
-          <h1 id="header-title" class="text-sm sm:text-base font-bold text-[#f1f5f9] truncate">Welcome</h1>
-        </div>
-        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#3b82f6]/10 text-[#3b82f6] border border-[#3b82f6]/25 shrink-0">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#3b82f6]"></span>
-          OLED Tactical Online
-        </span>
+      </form>
+    </div>
+  </div>
+
+  <!-- Access Code Unlock Modal -->
+  <div id="code-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-[#0b0e14] border border-[#1e2736] p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Unlock Restricted Area</h3>
+        <button type="button" onclick="closeCodeModal()" class="text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
-      <a href="https://discord.gg/ETguB7BN7" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white transition shrink-0">
-        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.79 19.79 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.74 19.74 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.11 13.11 0 01-1.872-.892.077.077 0 01-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 01.078.01c.12.1.246.198.373.292a.077.077 0 01-.006.127 12.3 12.3 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.84 19.84 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 00-.031-.028z"/></svg>
-        <span>Discord</span>
-      </a>
-    </header>
-
-    <!-- Main Container -->
-    <main class="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-
-      <!-- 1. WELCOME -->
-      <section id="tab-welcome" class="tab-panel space-y-6">
-        <div class="siu-card rounded-2xl p-6 sm:p-8 space-y-4">
-          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#f59e0b]/10 text-[#f59e0b] border border-[#f59e0b]/25">
-            Project California • State Police Special Investigations Unit
-          </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#f1f5f9]">SIU Command &amp; Training Toolkit</h2>
-          <p class="text-sm sm:text-base text-[#94a3b8] max-w-3xl leading-relaxed">
-            Central operational hub for Headquarters, Investigative Unit, and Tactical Unit personnel. Manage cases, review SOPs, log radio traffic, coordinate undercover operations, submit applications, and grade candidates uniformly on a 7-question <span class="text-[#f1f5f9] font-semibold tabular-nums">/70</span> rubric.
-          </p>
-          <div class="flex flex-wrap gap-3 pt-2">
-            <button onclick="switchTab('apply')" class="px-4 py-2.5 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-xs sm:text-sm font-semibold text-white transition">Apply to SIU</button>
-            <button onclick="switchTab('cases')" class="px-4 py-2.5 rounded-xl bg-[#060709] siu-border hover:border-white/20 text-xs sm:text-sm font-semibold text-[#f1f5f9] transition">Open Cases</button>
-            <button onclick="switchTab('grader')" class="px-4 py-2.5 rounded-xl bg-[#060709] siu-border hover:border-white/20 text-xs sm:text-sm font-semibold text-[#f59e0b] transition">Application Grader (/70)</button>
-            <a href="https://discord.gg/ETguB7BN7" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-[#060709] siu-border hover:border-white/20 text-xs sm:text-sm font-semibold text-[#94a3b8] hover:text-white transition">Join SIU Discord</a>
-          </div>
+      <p class="text-xs text-zinc-400">Enter an authorized Owner or Command access code to unlock Admin Panel, Staff Overview, and Portal Overview.</p>
+      <form onsubmit="submitUnlockCode(event)" class="space-y-3">
+        <input id="unlock-code-input" type="password" required placeholder="Enter access code..." class="siu-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        <div id="unlock-code-error" class="hidden text-xs font-semibold text-red-400">Invalid access code.</div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeCodeModal()" class="flex-1 rounded-xl bg-[#10151f] border border-[#1e2736] py-2 text-xs font-semibold text-zinc-300 hover:bg-zinc-800 transition">Cancel</button>
+          <button type="submit" class="flex-1 rounded-xl bg-amber-500 hover:bg-amber-400 py-2 text-xs font-bold text-black transition">Unlock</button>
         </div>
-
-        <!-- Live KPI Stats -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="siu-card rounded-2xl p-5">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8]">Open Cases</div>
-            <div id="kpi-open-cases" class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#f1f5f9] tabular-nums">0</div>
-          </div>
-          <div class="siu-card rounded-2xl p-5">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8]">Pending Apps</div>
-            <div id="kpi-pending-apps" class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#f59e0b] tabular-nums">0</div>
-          </div>
-          <div class="siu-card rounded-2xl p-5">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8]">Upcoming Events</div>
-            <div id="kpi-events" class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#3b82f6] tabular-nums">0</div>
-          </div>
-          <div class="siu-card rounded-2xl p-5">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#94a3b8]">Saved Recordings</div>
-            <div id="kpi-recordings" class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#f1f5f9] tabular-nums">0</div>
-          </div>
-        </div>
-
-        <!-- 3 Internal Divisions Quick View -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="siu-card rounded-2xl p-5 space-y-2">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[#f59e0b]">Headquarters</div>
-            <div class="text-sm font-bold text-[#f1f5f9]">Ollie</div>
-            <div class="text-xs text-[#94a3b8]">Founder of SIU • Callsign: <span class="tabular-nums text-[#f1f5f9] font-semibold">OWNR-1</span></div>
-          </div>
-          <div class="siu-card rounded-2xl p-5 space-y-2">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[#3b82f6]">Investigative Unit</div>
-            <div class="text-sm font-bold text-[#f1f5f9]">NorthernEnforcement</div>
-            <div class="text-xs text-[#94a3b8]">Commander • Callsign: <span class="tabular-nums text-[#f1f5f9] font-semibold">INV-11</span></div>
-            <div class="pt-2 border-t border-white/[0.06]">
-              <div class="text-sm font-bold text-[#f1f5f9]">DC. October (meme)</div>
-              <div class="text-xs text-[#94a3b8]">Deputy Commander • Callsign: <span class="tabular-nums text-[#f1f5f9] font-semibold">INV-12</span></div>
-            </div>
-          </div>
-          <div class="siu-card rounded-2xl p-5 space-y-2">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[#94a3b8]">Tactical Unit</div>
-            <div class="text-sm font-bold text-[#f1f5f9]">JohannEulenberg</div>
-            <div class="text-xs text-[#94a3b8]">Commander • Callsign: <span class="tabular-nums text-[#f1f5f9]">TBD</span></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. CHAIN OF COMMAND -->
-      <section id="tab-coc" class="tab-panel hidden space-y-6">
-        <div class="siu-card rounded-2xl p-6 space-y-6">
-          <div>
-            <h2 class="text-xl font-bold text-[#f1f5f9]">SIU Chain of Command</h2>
-            <p class="text-sm text-[#94a3b8]">Official reporting structure across all three internal SIU divisions.</p>
-          </div>
-          <!-- Tier 1: HQ -->
-          <div class="flex justify-center">
-            <div class="w-full max-w-md rounded-2xl bg-[#060709] border border-[#f59e0b]/40 p-5 text-center space-y-1">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-[#f59e0b]">Tier 1 • Headquarters</div>
-              <div class="text-lg font-extrabold text-[#f1f5f9]">Ollie</div>
-              <div class="text-xs text-[#94a3b8]">Founder of SIU • Callsign: <span class="tabular-nums text-[#f1f5f9] font-semibold">OWNR-1</span></div>
-            </div>
-          </div>
-          <div class="flex justify-center"><div class="w-px h-6 bg-white/15"></div></div>
-          <!-- Tier 2: Unit Commanders -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="rounded-2xl bg-[#060709] border border-[#3b82f6]/40 p-5 space-y-3">
-              <div class="text-center space-y-1">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-[#3b82f6]">Investigative Unit • Commander</div>
-                <div class="text-base font-bold text-[#f1f5f9]">NorthernEnforcement</div>
-                <div class="text-xs text-[#94a3b8]">Callsign: <span class="tabular-nums text-[#f1f5f9] font-semibold">INV-11</span></div>
-              </div>
-              <div class="pt-3 border-t border-white/[0.08] text-center space-y-1">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-[#94a3b8]">Deputy Commander</div>
-                <div class="text-base font-bold text-[#f1f5f9]">DC. October (meme)</div>
-                <div class="text-xs text-[#94a3b8]">Callsign: <span class="tabular-nums text-[#f1f5f9] font-semibold">INV-12</span></div>
-              </div>
-            </div>
-            <div class="rounded-2xl bg-[#060709] siu-border p-5 flex flex-col justify-center text-center space-y-1">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-[#94a3b8]">Tactical Unit • Commander</div>
-              <div class="text-base font-bold text-[#f1f5f9]">JohannEulenberg</div>
-              <div class="text-xs text-[#94a3b8]">Callsign: <span class="tabular-nums text-[#f1f5f9]">TBD</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="siu-card rounded-2xl p-5 space-y-2 text-xs sm:text-sm text-[#94a3b8]">
-          <div class="font-bold text-[#f1f5f9]">Escalation Rules</div>
-          <p>1. Operational questions, case reviews, and routine reports go to your <strong class="text-[#f1f5f9]">Unit Deputy Commander / Commander</strong> first.</p>
-          <p>2. Inter-agency disputes (USMS/FPS) are moved to private channels and escalated to <strong class="text-[#f1f5f9]">Command</strong>—never argued publicly.</p>
-          <p>3. Policy changes, high-profile warrants, or conflicts involving Unit Command escalate directly to <strong class="text-[#f1f5f9]">Headquarters (Ollie | OWNR-1)</strong>.</p>
-        </div>
-      </section>
-
-      <!-- 3. NEWSLETTER -->
-      <section id="tab-newsletter" class="tab-panel hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-bold text-[#f1f5f9]">SIU Command Newsletter</h2>
-            <p class="text-sm text-[#94a3b8]">Bulletins, policy updates, and operational advisories.</p>
-          </div>
-          <button onclick="document.getElementById('nl-form').classList.toggle('hidden')" class="px-4 py-2 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white shrink-0">+ Publish New Issue</button>
-        </div>
-        <div id="nl-pinned"></div>
-        <form id="nl-form" onsubmit="publishNewsletter(event)" class="hidden siu-card rounded-2xl p-5 space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input id="nl-title" required placeholder="Issue Title" class="siu-input rounded-xl px-3.5 py-2.5 text-sm sm:col-span-2" />
-            <select id="nl-cat" class="siu-input rounded-xl px-3.5 py-2.5 text-sm">
-              <option>Update</option><option>Policy</option><option>Op Advisory</option><option>Promotion</option>
-            </select>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <select id="nl-author" class="siu-input rounded-xl px-3.5 py-2.5 text-sm">
-              <option>DC. October | INV-12</option>
-              <option>Ollie | OWNR-1</option>
-              <option>NorthernEnforcement | INV-11</option>
-              <option>JohannEulenberg | TBD</option>
-            </select>
-            <label class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#060709] siu-border text-xs text-[#f1f5f9] cursor-pointer">
-              <input id="nl-pin" type="checkbox" class="w-4 h-4 accent-[#f59e0b]" /> Pin as Command Bulletin
-            </label>
-          </div>
-          <textarea id="nl-body" required rows="3" placeholder="Bulletin details..." class="siu-input w-full rounded-xl px-3.5 py-2.5 text-sm"></textarea>
-          <div class="flex justify-end gap-2">
-            <button type="button" onclick="document.getElementById('nl-form').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-[#060709] siu-border text-xs text-[#94a3b8]">Cancel</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#3b82f6] text-xs font-semibold text-white">Publish</button>
-          </div>
-        </form>
-        <div id="nl-feed" class="space-y-4"></div>
-      </section>
-
-      <!-- 4. CALENDAR -->
-      <section id="tab-calendar" class="tab-panel hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-bold text-[#f1f5f9]">Operations Calendar</h2>
-            <p class="text-sm text-[#94a3b8]">Trainings, joint ops, UC briefings, and command meetings.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="shiftCalMonth(-1)" class="px-3 py-1.5 rounded-lg bg-[#0d1015] siu-border text-xs font-semibold hover:bg-white/5">&larr;</button>
-            <span id="cal-label" class="px-3 py-1.5 rounded-lg bg-[#060709] siu-border text-xs font-bold min-w-[140px] text-center tabular-nums"></span>
-            <button onclick="shiftCalMonth(1)" class="px-3 py-1.5 rounded-lg bg-[#0d1015] siu-border text-xs font-semibold hover:bg-white/5">&rarr;</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div class="lg:col-span-2 siu-card rounded-2xl p-4">
-            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase text-[#64748b] mb-2">
-              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
-            </div>
-            <div id="cal-grid" class="grid grid-cols-7 gap-1.5"></div>
-          </div>
-          <div class="space-y-4">
-            <div class="siu-card rounded-2xl p-5 space-y-3">
-              <h3 id="cal-day-title" class="text-sm font-bold text-[#f1f5f9] tabular-nums">Events</h3>
-              <div id="cal-day-list" class="space-y-2 max-h-[200px] overflow-y-auto"></div>
-            </div>
-            <form onsubmit="addCalEvent(event)" class="siu-card rounded-2xl p-5 space-y-3">
-              <h3 class="text-sm font-bold text-[#f1f5f9]">Add Event</h3>
-              <input id="ev-title" required placeholder="Event Title" class="siu-input w-full rounded-xl px-3 py-2 text-xs" />
-              <div class="grid grid-cols-2 gap-2">
-                <input id="ev-date" required type="date" class="siu-input w-full rounded-xl px-3 py-2 text-xs tabular-nums" />
-                <input id="ev-time" required placeholder="7:00 PM AST" class="siu-input w-full rounded-xl px-3 py-2 text-xs tabular-nums" />
-              </div>
-              <input id="ev-lead" required placeholder="Host / Unit" class="siu-input w-full rounded-xl px-3 py-2 text-xs" />
-              <button type="submit" class="w-full py-2 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white">Save Event</button>
-            </form>
-          </div>
-        </div>
-      </section>
-
-      <!-- 5. SOP & HANDBOOK -->
-      <section id="tab-sop" class="tab-panel hidden space-y-6">
-        <div>
-          <h2 class="text-xl font-bold text-[#f1f5f9]">SOP &amp; Handbook</h2>
-          <p class="text-sm text-[#94a3b8]">Core standards, engagement rules, disciplinary ladder, and 10-codes.</p>
-        </div>
-        <div id="sop-accordions" class="space-y-3"></div>
-        <div class="siu-card rounded-2xl overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-white/[0.08] font-bold text-sm text-[#f1f5f9]">10-Code Quick Reference</div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs sm:text-sm text-left">
-              <thead class="bg-[#060709] text-[#94a3b8] text-[11px] uppercase border-b border-white/[0.08]">
-                <tr><th class="px-5 py-3">Code</th><th class="px-5 py-3">Meaning</th><th class="px-5 py-3">Usage</th></tr>
-              </thead>
-              <tbody class="divide-y divide-white/[0.06] text-[#f1f5f9]">
-                <tr><td class="px-5 py-2.5 font-mono text-[#3b82f6] tabular-nums">10-4</td><td class="px-5 py-2.5">Acknowledged</td><td class="px-5 py-2.5 text-[#94a3b8]">Message received</td></tr>
-                <tr><td class="px-5 py-2.5 font-mono text-[#3b82f6] tabular-nums">10-7</td><td class="px-5 py-2.5">Out of Service</td><td class="px-5 py-2.5 text-[#94a3b8]">Off duty / unavailable</td></tr>
-                <tr><td class="px-5 py-2.5 font-mono text-[#3b82f6] tabular-nums">10-8</td><td class="px-5 py-2.5">In Service</td><td class="px-5 py-2.5 text-[#94a3b8]">On duty / available</td></tr>
-                <tr><td class="px-5 py-2.5 font-mono text-[#3b82f6] tabular-nums">10-20</td><td class="px-5 py-2.5">Location</td><td class="px-5 py-2.5 text-[#94a3b8]">Current position</td></tr>
-                <tr><td class="px-5 py-2.5 font-mono text-[#3b82f6] tabular-nums">10-23</td><td class="px-5 py-2.5">On Scene</td><td class="px-5 py-2.5 text-[#94a3b8]">Arrived at incident</td></tr>
-                <tr><td class="px-5 py-2.5 font-mono text-[#f59e0b] tabular-nums">10-99</td><td class="px-5 py-2.5">Emergency</td><td class="px-5 py-2.5 text-[#94a3b8]">Immediate backup, clear channel</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- 6. FIELD DUTIES -->
-      <section id="tab-field-duties" class="tab-panel hidden space-y-6">
-        <div class="flex items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-bold text-[#f1f5f9]">Field Duties of an SIU Agent</h2>
-            <p class="text-sm text-[#94a3b8]">6-phase operational responsibilities and interactive Shift Checklist.</p>
-          </div>
-          <button onclick="resetShiftChecks()" class="px-3.5 py-2 rounded-xl bg-[#0d1015] siu-border text-xs font-semibold hover:bg-white/5 shrink-0">Reset Shift</button>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div class="siu-card rounded-2xl p-5 space-y-1.5"><div class="text-[11px] font-bold text-[#3b82f6]">Phase 01</div><div class="font-bold text-sm">Scene Preservation</div><p class="text-xs text-[#94a3b8]">Secure perimeter, clear non-essential units, and preserve physical/video evidence on 10-23.</p></div>
-          <div class="siu-card rounded-2xl p-5 space-y-1.5"><div class="text-[11px] font-bold text-[#3b82f6]">Phase 02</div><div class="font-bold text-sm">Witness Interviews</div><p class="text-xs text-[#94a3b8]">Separate witnesses immediately, log verbatim statements, and stay calm under pressure.</p></div>
-          <div class="siu-card rounded-2xl p-5 space-y-1.5"><div class="text-[11px] font-bold text-[#f59e0b]">Phase 03</div><div class="font-bold text-sm">Surveillance &amp; UC Ops</div><p class="text-xs text-[#94a3b8]">Protect OPSEC, avoid blowing CI cover, and get Command greenlight before buys/raids.</p></div>
-          <div class="siu-card rounded-2xl p-5 space-y-1.5"><div class="text-[11px] font-bold text-[#3b82f6]">Phase 04</div><div class="font-bold text-sm">Evidence Handling</div><p class="text-xs text-[#94a3b8]">Collect full unclipped footage from start to finish with exact matching timestamps.</p></div>
-          <div class="siu-card rounded-2xl p-5 space-y-1.5"><div class="text-[11px] font-bold text-[#f59e0b]">Phase 05</div><div class="font-bold text-sm">Inter-Agency Coordination</div><p class="text-xs text-[#94a3b8]">Work cleanly with USMS/FPS; resolve jurisdiction disputes privately via Command.</p></div>
-          <div class="siu-card rounded-2xl p-5 space-y-1.5"><div class="text-[11px] font-bold text-[#3b82f6]">Phase 06</div><div class="font-bold text-sm">Post-Op Reporting</div><p class="text-xs text-[#94a3b8]">Update the Cases tab with outcomes, callsigns, and After-Action Reviews.</p></div>
-        </div>
-        <div class="siu-card rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-sm text-[#f1f5f9]">Shift Duty Checklist</h3>
-            <span id="shift-pct" class="text-xs font-bold text-[#3b82f6] tabular-nums">0%</span>
-          </div>
-          <div class="w-full h-2 rounded-full bg-[#060709] overflow-hidden"><div id="shift-bar" class="h-full bg-[#3b82f6] transition-all" style="width:0%"></div></div>
-          <div id="shift-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-        </div>
-      </section>
-
-      <!-- 7. CASE FILE CHECKLIST -->
-      <section id="tab-checklist" class="tab-panel hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-bold text-[#f1f5f9]">Case File Pre-Submission Checklist</h2>
-            <p class="text-sm text-[#94a3b8]">Verify every requirement before submitting to Command.</p>
-          </div>
-          <button onclick="copyCaseChecklist()" class="px-4 py-2 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white shrink-0">Copy Discord Markdown</button>
-        </div>
-        <div class="siu-card rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-[#94a3b8]">Completion Progress</span>
-            <span id="cf-pct" class="font-bold text-[#f59e0b] tabular-nums">0%</span>
-          </div>
-          <div class="w-full h-2 rounded-full bg-[#060709] overflow-hidden"><div id="cf-bar" class="h-full bg-[#f59e0b] transition-all" style="width:0%"></div></div>
-          <div id="cf-items" class="space-y-2.5"></div>
-        </div>
-      </section>
-
-      <!-- 8. UC MAFIA OP BRIEFING -->
-      <section id="tab-uc-op" class="tab-panel hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-bold text-[#f1f5f9]">UC Mafia Op Briefing</h2>
-            <p class="text-sm text-[#94a3b8]">Two-phase undercover operation protocol and rules of engagement.</p>
-          </div>
-          <button onclick="copyText('**__SIU UC MAFIA OP BRIEFING__**\n**Phase 1:** Intel & Surveillance (no premature arrests, unclipped footage required, private SIU channels only).\n**Phase 2:** Takedown & Evidence Securing (Command greenlight, Tactical breach lead, full timestamped log).\n— *DC. October | INV-12*', 'Briefing copied!')" class="px-4 py-2 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white shrink-0">Copy Briefing</button>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="siu-card rounded-2xl p-5 space-y-2">
-            <div class="text-[11px] font-bold uppercase text-[#f59e0b]">Phase 1 • Intel &amp; Surveillance</div>
-            <ul class="text-xs sm:text-sm text-[#94a3b8] space-y-1.5 list-disc pl-4">
-              <li>Maintain undercover cover; log plates, aliases, and stash locations.</li>
-              <li>Do not execute premature stops or blow informant cover.</li>
-              <li>Keep all recordings unclipped with visible timestamps.</li>
-              <li>Restrict intelligence strictly to private SIU channels.</li>
-            </ul>
-          </div>
-          <div class="siu-card rounded-2xl p-5 space-y-2">
-            <div class="text-[11px] font-bold uppercase text-[#3b82f6]">Phase 2 • Takedown &amp; Evidence</div>
-            <ul class="text-xs sm:text-sm text-[#94a3b8] space-y-1.5 list-disc pl-4">
-              <li>Confirm Command greenlight from HQ / Unit Commanders.</li>
-              <li>Tactical Unit (JohannEulenberg) leads entry &amp; perimeter security.</li>
-              <li>Investigative Unit handles suspect interviews and evidence logs.</li>
-              <li>Submit complete After-Action Review to Cases immediately.</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- 9. CASES (OPEN & REGISTER MERGED) -->
-      <section id="tab-cases" class="tab-panel hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-bold text-[#f1f5f9]">Cases Registry</h2>
-            <p class="text-sm text-[#94a3b8]">Unified Open Cases &amp; Master Register with live status filters.</p>
-          </div>
-          <button onclick="openCaseForm()" class="px-4 py-2 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white shrink-0">+ New Case</button>
-        </div>
-
-        <form id="case-form" onsubmit="saveNewCase(event)" class="hidden siu-card rounded-2xl p-5 space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input id="c-id" required placeholder="SIU-2026-004" class="siu-input rounded-xl px-3 py-2 text-xs font-mono tabular-nums" />
-            <input id="c-title" required placeholder="Case Title" class="siu-input rounded-xl px-3 py-2 text-xs sm:col-span-2" />
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input id="c-lead" required placeholder="Lead Agent" class="siu-input rounded-xl px-3 py-2 text-xs" />
-            <select id="c-unit" class="siu-input rounded-xl px-3 py-2 text-xs"><option>Investigative</option><option>Tactical</option><option>Joint</option></select>
-            <select id="c-status" class="siu-input rounded-xl px-3 py-2 text-xs"><option>Open</option><option>Under Review</option><option>Closed</option></select>
-          </div>
-          <textarea id="c-notes" required rows="2" placeholder="Notes / Evidence summary..." class="siu-input w-full rounded-xl px-3 py-2 text-xs"></textarea>
-          <div class="flex justify-end gap-2">
-            <button type="button" onclick="document.getElementById('case-form').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-[#060709] siu-border text-xs text-[#94a3b8]">Cancel</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#3b82f6] text-xs font-semibold text-white">Save Case</button>
-          </div>
-        </form>
-
-        <div class="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
-          <div class="flex flex-wrap gap-1.5" id="case-filter-pills">
-            <button onclick="setCaseFilter('All')" data-filter="All" class="cf-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">All</button>
-            <button onclick="setCaseFilter('Open')" data-filter="Open" class="cf-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">Open</button>
-            <button onclick="setCaseFilter('Under Review')" data-filter="Under Review" class="cf-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">Under Review</button>
-            <button onclick="setCaseFilter('Closed')" data-filter="Closed" class="cf-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">Closed</button>
-          </div>
-          <input id="case-search" oninput="renderCases()" placeholder="Search ID, title, lead..." class="siu-input rounded-xl px-3.5 py-2 text-xs sm:w-64" />
-        </div>
-
-        <div id="cases-list" class="space-y-3"></div>
-      </section>
-
-      <!-- 10. RADIO COMMS -->
-      <section id="tab-radio-comms" class="tab-panel hidden space-y-6">
-        <h2 class="text-xl font-bold text-[#f1f5f9]">Radio Communications</h2>
-        <div class="siu-card rounded-2xl overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-white/[0.08] text-sm font-bold">Encrypted Frequency Directory</div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs sm:text-sm text-left">
-              <thead class="bg-[#060709] text-[#94a3b8] text-[11px] uppercase border-b border-white/[0.08]">
-                <tr><th class="px-5 py-3">Channel</th><th class="px-5 py-3">Frequency</th><th class="px-5 py-3">Designation</th><th class="px-5 py-3">Access</th></tr>
-              </thead>
-              <tbody class="divide-y divide-white/[0.06] tabular-nums">
-                <tr><td class="px-5 py-2.5 font-mono text-[#3b82f6]">CH-1</td><td class="px-5 py-2.5 font-mono">154.900 MHz</td><td class="px-5 py-2.5">Main Dispatch</td><td class="px-5 py-2.5 text-[#94a3b8]">Open</td></tr>
-                <tr><td class="px-5 py-2.5 font-mono text-[#3b82f6]">CH-2</td><td class="px-5 py-2.5 font-mono">460.125 MHz</td><td class="px-5 py-2.5">SIU Investigative</td><td class="px-5 py-2.5 text-[#f59e0b]">Encrypted</td></tr>
-                <tr><td class="px-5 py-2.5 font-mono text-[#3b82f6]">CH-3</td><td class="px-5 py-2.5 font-mono">460.375 MHz</td><td class="px-5 py-2.5">Tactical Ops</td><td class="px-5 py-2.5 text-[#f59e0b]">Restricted</td></tr>
-                <tr><td class="px-5 py-2.5 font-mono text-[#3b82f6]">CH-4</td><td class="px-5 py-2.5 font-mono">462.550 MHz</td><td class="px-5 py-2.5">UC / Surveillance</td><td class="px-5 py-2.5 text-[#f59e0b]">OPSEC Only</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div class="siu-card rounded-2xl p-5 space-y-3">
-          <h3 class="text-sm font-bold text-[#f1f5f9]">Transmission Builder</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <select id="rt-ch" oninput="buildRadioLog()" class="siu-input rounded-xl px-3 py-2 text-xs"><option>CH-2 SIU Investigative</option><option>CH-1 Main Dispatch</option><option>CH-3 Tactical Ops</option><option>CH-4 UC/Surveillance</option></select>
-            <input id="rt-cs" oninput="buildRadioLog()" value="INV-12" placeholder="Callsign" class="siu-input rounded-xl px-3 py-2 text-xs tabular-nums" />
-            <input id="rt-code" oninput="buildRadioLog()" value="10-23" placeholder="Code" class="siu-input rounded-xl px-3 py-2 text-xs tabular-nums" />
-          </div>
-          <input id="rt-msg" oninput="buildRadioLog()" placeholder="Location & brief message..." class="siu-input w-full rounded-xl px-3 py-2 text-xs" />
-          <div id="rt-preview" class="p-3 rounded-xl bg-[#060709] siu-border font-mono text-xs text-[#3b82f6] tabular-nums"></div>
-          <button onclick="copyText(document.getElementById('rt-preview').textContent, 'Radio log copied!')" class="px-4 py-2 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white">Copy Discord Radio Log</button>
-        </div>
-      </section>
-
-      <!-- 11. RADIO RECORDINGS -->
-      <section id="tab-radio-recordings" class="tab-panel hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-bold text-[#f1f5f9]">Radio Recordings</h2>
-            <p class="text-sm text-[#94a3b8]">Audio logs with simulated playback and transcripts.</p>
-          </div>
-          <button onclick="document.getElementById('rec-form').classList.toggle('hidden')" class="px-4 py-2 rounded-xl bg-[#3b82f6] text-xs font-semibold text-white shrink-0">+ Log New Recording</button>
-        </div>
-        <form id="rec-form" onsubmit="saveRecording(event)" class="hidden siu-card rounded-2xl p-5 space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input id="rec-case" required placeholder="Case ID (SIU-2026-001)" class="siu-input rounded-xl px-3 py-2 text-xs tabular-nums" />
-            <input id="rec-cs" required placeholder="Callsigns" class="siu-input rounded-xl px-3 py-2 text-xs" />
-            <select id="rec-status" class="siu-input rounded-xl px-3 py-2 text-xs"><option>Active Evidence</option><option>Archived</option><option>Flagged</option></select>
-          </div>
-          <textarea id="rec-trans" required rows="2" placeholder="Transcript..." class="siu-input w-full rounded-xl px-3 py-2 text-xs"></textarea>
-          <div class="flex justify-end gap-2">
-            <button type="button" onclick="document.getElementById('rec-form').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-[#060709] siu-border text-xs text-[#94a3b8]">Cancel</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#3b82f6] text-xs font-semibold text-white">Save</button>
-          </div>
-        </form>
-        <div class="flex flex-wrap gap-3">
-          <input id="rec-q" oninput="renderRecordings()" placeholder="Search case ID or transcript..." class="siu-input flex-1 min-w-[200px] rounded-xl px-3.5 py-2 text-xs" />
-          <select id="rec-filter" onchange="renderRecordings()" class="siu-input rounded-xl px-3 py-2 text-xs"><option>All</option><option>Active Evidence</option><option>Archived</option><option>Flagged</option></select>
-        </div>
-        <div id="rec-list" class="space-y-3"></div>
-      </section>
-
-      <!-- 12. MESSAGE HIGH COMMAND -->
-      <section id="tab-hc-message" class="tab-panel hidden space-y-6">
-        <h2 class="text-xl font-bold text-[#f1f5f9]">Message High Command</h2>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <form onsubmit="sendHcMessage(event)" class="siu-card rounded-2xl p-5 space-y-3">
-            <div class="grid grid-cols-2 gap-3">
-              <select id="hc-to" class="siu-input rounded-xl px-3 py-2 text-xs">
-                <option>All High Command</option><option>Ollie | OWNR-1 (HQ / Founder)</option><option>NorthernEnforcement | INV-11</option><option>DC. October | INV-12</option><option>JohannEulenberg | TBD</option>
-              </select>
-              <select id="hc-pri" class="siu-input rounded-xl px-3 py-2 text-xs"><option>Routine</option><option>Priority</option><option>Urgent</option></select>
-            </div>
-            <input id="hc-subj" required placeholder="Subject" class="siu-input w-full rounded-xl px-3 py-2 text-xs" />
-            <textarea id="hc-body" required rows="4" placeholder="Message details..." class="siu-input w-full rounded-xl px-3 py-2 text-xs"></textarea>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-xs font-semibold text-white">Send Internal Message</button>
-          </form>
-          <div class="siu-card rounded-2xl p-5 space-y-3">
-            <h3 class="text-sm font-bold text-[#f1f5f9]">Sent Messages Log</h3>
-            <div id="hc-log" class="space-y-2.5 max-h-[320px] overflow-y-auto"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 13. SUGGESTIONS / FEEDBACK -->
-      <section id="tab-suggestions" class="tab-panel hidden space-y-6">
-        <h2 class="text-xl font-bold text-[#f1f5f9]">Suggestions / Feedback</h2>
-        <form onsubmit="submitSuggestion(event)" class="siu-card rounded-2xl p-5 space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <select id="sug-cat" class="siu-input rounded-xl px-3 py-2 text-xs"><option>Operations</option><option>Training</option><option>SOP / Policy</option><option>Website UI</option></select>
-            <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#060709] siu-border text-xs cursor-pointer">
-              <input id="sug-anon" type="checkbox" class="w-4 h-4 accent-[#3b82f6]" /> Submit Anonymously
-            </label>
-          </div>
-          <textarea id="sug-text" required rows="2" placeholder="Share your idea or feedback..." class="siu-input w-full rounded-xl px-3 py-2 text-xs"></textarea>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#3b82f6] text-xs font-semibold text-white">Post Suggestion</button>
-        </form>
-        <div id="sug-list" class="space-y-3"></div>
-      </section>
-
-      <!-- 14. APPLICATION CENTER -->
-      <section id="tab-apply" class="tab-panel hidden space-y-6">
-        <div>
-          <h2 class="text-xl font-bold text-[#f1f5f9]">Application Center</h2>
-          <p class="text-sm text-[#94a3b8]">Apply directly to the Special Investigations Unit.</p>
-        </div>
-      </section>
-
-      <!-- ABOUT US (SIU) -->
-      <section id="tab-about-us" class="tab-panel hidden space-y-6">
-        <div class="siu-card rounded-2xl p-6 sm:p-8 space-y-4">
-          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#3b82f6]/10 text-[#3b82f6] border border-[#3b82f6]/25">
-            About SIU • Project California
-          </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#f1f5f9]">Special Investigations Unit</h2>
-          <p class="text-sm sm:text-base text-[#94a3b8] max-w-3xl leading-relaxed">
-            The <strong class="text-[#f1f5f9]">Special Investigations Unit (SIU)</strong> is the premier investigative and tactical division of the Project California State Police. Founded by <strong class="text-[#f1f5f9]">Ollie (OWNR-1)</strong>, SIU handles complex internal affairs, high-profile undercover operations, inter-agency case coordination, and specialized tactical deployments with strict integrity and professionalism.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="siu-card rounded-2xl p-5 space-y-2">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[#f59e0b]">Headquarters</div>
-            <div class="text-sm font-bold text-[#f1f5f9]">Command &amp; Oversight</div>
-            <p class="text-xs text-[#94a3b8] leading-relaxed">Sets division policy, approves high-level warrants and undercover operations, and maintains overall standards across SIU.</p>
-          </div>
-          <div class="siu-card rounded-2xl p-5 space-y-2">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[#3b82f6]">Investigative Unit</div>
-            <div class="text-sm font-bold text-[#f1f5f9]">Evidence &amp; Case Work</div>
-            <p class="text-xs text-[#94a3b8] leading-relaxed">Conducts interviews, builds verified case files with unclipped timestamped evidence, and leads internal and external investigations.</p>
-          </div>
-          <div class="siu-card rounded-2xl p-5 space-y-2">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[#94a3b8]">Tactical Unit</div>
-            <div class="text-sm font-bold text-[#f1f5f9]">High-Risk Operations</div>
-            <p class="text-xs text-[#94a3b8] leading-relaxed">Executes high-risk warrants, secures operational perimeters, and supports Investigative teams during Phase 2 takedowns.</p>
-          </div>
-        </div>
-
-        <div class="siu-card rounded-2xl p-6 space-y-3">
-          <h3 class="text-base font-bold text-[#f1f5f9]">Core Standards &amp; Values</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-[#94a3b8]">
-            <div class="p-3.5 rounded-xl bg-[#060709] siu-border">
-              <div class="font-semibold text-[#f1f5f9] mb-1">Impartial Integrity</div>
-              <p>No favors, no bias. Conflicts of interest are disclosed immediately and escalated through the Chain of Command.</p>
-            </div>
-            <div class="p-3.5 rounded-xl bg-[#060709] siu-border">
-              <div class="font-semibold text-[#f1f5f9] mb-1">Evidence First</div>
-              <p>Serious charges require unclipped, timestamped footage, full action logs, and multiple witness perspectives.</p>
-            </div>
-            <div class="p-3.5 rounded-xl bg-[#060709] siu-border">
-              <div class="font-semibold text-[#f1f5f9] mb-1">Professional Conduct</div>
-              <p>Calm, respectful communication during interviews and inter-agency operations—disputes are always handled privately.</p>
-            </div>
-            <div class="p-3.5 rounded-xl bg-[#060709] siu-border">
-              <div class="font-semibold text-[#f1f5f9] mb-1">Strict OPSEC</div>
-              <p>Undercover intelligence and informant identities stay strictly within authorized private SIU channels.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </main>
+      </form>
+    </div>
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden px-4 py-2.5 rounded-xl bg-[#0d1015] border border-[#3b82f6]/40 text-xs font-semibold text-[#f1f5f9] shadow-2xl"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden rounded-xl bg-[#10151f] border border-blue-500/40 px-4 py-2.5 text-xs font-semibold text-white shadow-2xl"></div>
+
+  <!-- Main Shell -->
+  <div class="flex min-h-screen">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="fixed top-0 left-0 z-40 h-screen w-64 bg-[#0b0e14] border-r border-[#1e2736] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <div class="p-4 border-b border-[#1e2736] flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-500/35 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold tracking-wider text-white uppercase truncate">SIU Portal</div>
+            <div class="text-[11px] text-zinc-400 truncate">Project California</div>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5 text-xs">
+        <div>
+          <p class="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500">General</p>
+          <div class="space-y-0.5">
+            <button data-tab="welcome" class="nav-btn w-full text-left px-2.5 py-2 rounded-lg font-medium transition">Welcome</button>
+            <button data-tab="about-us" class="nav-btn w-full text-left px-2.5 py-2 rounded-lg font-medium transition">About Us</button>
+            <button data-tab="coc" class="nav-btn w-full text-left px-2.5 py-2 rounded-lg font-medium transition">Chain of Command</button>
+            <button data-tab="newsletter" class="nav-btn w-full text-left px-2.5 py-2 rounded-lg font-medium transition">Newsletter</button>
+            <button data-tab="calendar" class="nav-btn w-full text-left px-2.5 py-2 rounded-lg font-medium transition">Calendar</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500">Operations</p>
+          <div class="space-y-0.5">
+            <button data-tab="sop" class="nav-btn w-full text-left px-2.5 py-2 rounded-lg font-medium transition">SOP &amp; Handbook</button>
+            <button data-tab="field-duties" class="nav-btn w-full text-left px-2.5 py-2 rounded-lg font-medium transition">Field Duties</button>
+            <button data-tab="checklist" class="nav-btn w-full text-left px-2.5 py-2 rounded-lg font-medium transition">Case File Checklist</button>
+            <button data-tab="uc-op" class="nav-btn w-full text-left px-2.5 py-2 rounded-lg font-medium transition">UC Op Briefing</button>
+            <button data-tab="cases" class="nav-btn w-full text-left px-2.5 py-2 rounded-lg font-medium transition">Cases</button>
+            <button data-tab="radio-comms" class="nav-btn w-full text-left px-2.5 py-2 rounded-lg font-medium transition">Radio Comms</button>
+            <button data-tab="radio-recordings" class="nav-btn w-full text-left px-2.5 py-2 rounded-lg font-medium transition">Radio Recordings</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500">Submissions &amp; Careers</p>
+          <div class="space-y-0.5">
+            <button data-tab="hc-message" class="nav-btn w-full text-left px-2.5 py-2 rounded-lg font-medium transition">Message High Command</button>
+            <button data-tab="suggestions" class="nav-btn w-full text-left px-2.5 py-2 rounded-lg font-medium transition">Suggestions</button>
+            <button data-tab="apply" class="nav-btn w-full text-left px-2.5 py-2 rounded-lg font-medium transition">Application Center</button>
+            <button data-tab="results" class="nav-btn w-full text-left px-2.5 py-2 rounded-lg font-medium transition">My Application Results</button>
+            <button data-tab="interview" class="nav-btn w-full text-left px-2.5 py-2 rounded-lg font-medium transition">Interview Room</button>
+            <button data-tab="grader" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-lg font-medium transition">
+              <span>Application Grader</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30 tabular-nums">/70</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- RESTRICTED SECTION: Strictly hidden by default -->
+        <div id="sidebar-admin-section" class="hidden pt-2 border-t border-[#1e2736]">
+          <p class="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-red-400">Restricted</p>
+          <div class="space-y-0.5">
+            <button data-tab="admin" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-lg font-medium transition">
+              <span>Admin Panel</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-500/15 text-red-400 border border-red-500/30">CMD</span>
+            </button>
+            <button data-tab="staff-overview" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-lg font-medium transition">
+              <span>Staff Overview</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">CMD</span>
+            </button>
+            <button data-tab="portal-overview" class="nav-btn w-full flex items-center justify-between px-2.5 py-2 rounded-lg font-medium transition">
+              <span>Portal Overview</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">LIVE</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3 border-t border-[#1e2736] shrink-0 space-y-2">
+        <div class="px-3 py-2 rounded-xl bg-[#10151f] border border-[#1e2736]">
+          <div id="sidebar-user-name" class="text-xs font-semibold text-white truncate">Signed Out</div>
+          <div class="flex items-center justify-between gap-2 mt-0.5">
+            <span id="sidebar-user-meta" class="text-[11px] text-zinc-400 truncate">General Member</span>
+            <span id="sidebar-role-badge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-zinc-800 text-zinc-300 border border-zinc-700">Member</span>
+          </div>
+        </div>
+        <button id="sidebar-unlock-btn" onclick="openCodeModal()" class="w-full py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 text-xs font-semibold border border-amber-500/30 transition">
+          Enter Access Code
+        </button>
+        <button onclick="signOutPortal()" class="w-full py-2 rounded-xl bg-red-950/40 hover:bg-red-900/50 text-red-300 text-xs font-semibold border border-red-800/40 transition">
+          Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Content Area -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-30 h-14 bg-[#0b0e14]/95 backdrop-blur border-b border-[#1e2736] px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg bg-[#10151f] border border-[#1e2736] text-zinc-200 hover:bg-zinc-800" aria-label="Open menu">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 id="header-title" class="text-sm sm:text-base font-bold text-white truncate">Welcome</h1>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            System Online
+          </span>
+        </div>
+      </header>
+
+      <!-- Main Panels -->
+      <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- 1. WELCOME (Fully Populated) -->
+        <section id="tab-welcome" class="tab-panel space-y-6">
+          <div class="siu-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+              <div class="space-y-3 max-w-2xl">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/25">
+                    Project California • SIU
+                  </span>
+                  <span id="welcome-division-pill" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/25">
+                    General Member
+                  </span>
+                  <span id="welcome-role-pill" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-zinc-800 text-zinc-300 border border-zinc-700">
+                    Access: Member
+                  </span>
+                </div>
+                <h2 id="welcome-greeting" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Welcome, Member</h2>
+                <p class="text-sm text-zinc-400 leading-relaxed">
+                  Central operational hub for the Project California Special Investigations Unit. Access SOPs, active case files, 10-codes, shift briefings, and official roster resources.
+                </p>
+                <div class="flex flex-wrap gap-3 pt-1">
+                  <button onclick="switchTab('cases')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition">Open Cases</button>
+                  <button onclick="switchTab('sop')" class="px-4 py-2 rounded-xl bg-[#050608] border border-[#1e2736] hover:border-zinc-500 text-xs font-semibold text-zinc-200 transition">SOP &amp; Handbook</button>
+                  <button onclick="switchTab('apply')" class="px-4 py-2 rounded-xl bg-[#050608] border border-[#1e2736] hover:border-amber-500/50 text-xs font-semibold text-amber-400 transition">Apply to SIU</button>
+                </div>
+              </div>
+
+              <div class="w-full lg:w-72 rounded-xl bg-[#050608] border border-[#1e2736] p-4 space-y-2.5 shrink-0">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Active Session</div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs text-zinc-400">Discord</span>
+                  <span id="welcome-card-discord" class="text-xs font-semibold text-white truncate">@guest</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs text-zinc-400">Type</span>
+                  <span id="welcome-card-type" class="text-xs font-semibold text-zinc-200">General Member</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs text-zinc-400">Callsign / Rank</span>
+                  <span id="welcome-card-rank" class="text-xs font-semibold text-blue-400 truncate text-right">N/A</span>
+                </div>
+                <div class="pt-2 border-t border-[#1e2736] flex items-center justify-between">
+                  <span class="text-[11px] text-zinc-500">Status</span>
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="siu-card rounded-2xl p-5 space-y-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Active SIU Personnel</div>
+              <div id="kpi-active-personnel" class="text-2xl font-extrabold text-white tabular-nums">0</div>
+              <div class="text-[11px] text-emerald-400 font-medium">Synced with roster store</div>
+            </div>
+            <div class="siu-card rounded-2xl p-5 space-y-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Open Investigations</div>
+              <div class="text-2xl font-extrabold text-blue-400 tabular-nums">2</div>
+              <div class="text-[11px] text-zinc-400">1 Active UC • 1 In Review</div>
+            </div>
+            <div class="siu-card rounded-2xl p-5 space-y-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Upcoming Briefings</div>
+              <div class="text-2xl font-extrabold text-amber-400 tabular-nums">2</div>
+              <div class="text-[11px] text-zinc-400">Fri 7 PM &amp; Sat 8 PM EST</div>
+            </div>
+            <div class="siu-card rounded-2xl p-5 space-y-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Portal Status</div>
+              <div class="text-2xl font-extrabold text-emerald-400">Operational</div>
+              <div class="text-[11px] text-zinc-400">Restricted access locked</div>
+            </div>
+          </div>
+
+          <!-- 6 Quick Actions -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white uppercase tracking-wider">Quick Actions</h3>
+              <span class="text-xs text-zinc-500">Jump directly to division tools</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <button onclick="switchTab('coc')" class="siu-card rounded-2xl p-5 text-left hover:border-blue-500/50 transition group space-y-1.5">
+                <div class="text-xs font-bold text-blue-400 group-hover:text-blue-300">Chain of Command &rarr;</div>
+                <div class="text-sm font-semibold text-white">Official SIU Roster</div>
+                <div class="text-xs text-zinc-400">View all 17 ranks and live assigned personnel.</div>
+              </button>
+              <button onclick="switchTab('sop')" class="siu-card rounded-2xl p-5 text-left hover:border-blue-500/50 transition group space-y-1.5">
+                <div class="text-xs font-bold text-amber-400 group-hover:text-amber-300">SOP &amp; Handbook &rarr;</div>
+                <div class="text-sm font-semibold text-white">Division Procedures</div>
+                <div class="text-xs text-zinc-400">Evidence handling, UC rules, and confidentiality protocols.</div>
+              </button>
+              <button onclick="switchTab('field-duties')" class="siu-card rounded-2xl p-5 text-left hover:border-blue-500/50 transition group space-y-1.5">
+                <div class="text-xs font-bold text-emerald-400 group-hover:text-emerald-300">Field Duties &rarr;</div>
+                <div class="text-sm font-semibold text-white">Patrol &amp; Surveillance</div>
+                <div class="text-xs text-zinc-400">Core operational responsibilities for active SIU investigators.</div>
+              </button>
+              <button onclick="switchTab('cases')" class="siu-card rounded-2xl p-5 text-left hover:border-blue-500/50 transition group space-y-1.5">
+                <div class="text-xs font-bold text-purple-400 group-hover:text-purple-300">Cases &rarr;</div>
+                <div class="text-sm font-semibold text-white">Active Case Files</div>
+                <div class="text-xs text-zinc-400">Track open, under-review, and archived investigations.</div>
+              </button>
+              <button onclick="switchTab('radio-comms')" class="siu-card rounded-2xl p-5 text-left hover:border-blue-500/50 transition group space-y-1.5">
+                <div class="text-xs font-bold text-cyan-400 group-hover:text-cyan-300">Radio Comms &rarr;</div>
+                <div class="text-sm font-semibold text-white">10-Codes &amp; TAC Format</div>
+                <div class="text-xs text-zinc-400">Quick reference for dispatch check-ins and emergencies.</div>
+              </button>
+              <button onclick="switchTab('apply')" class="siu-card rounded-2xl p-5 text-left hover:border-amber-500/50 transition group space-y-1.5">
+                <div class="text-xs font-bold text-red-400 group-hover:text-red-300">Application Center &rarr;</div>
+                <div class="text-sm font-semibold text-white">Join SIU Division</div>
+                <div class="text-xs text-zinc-400">Submit your transfer or investigator application for grading.</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bulletins + Shift Readiness -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 siu-card rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white">Division Bulletins &amp; Recent Updates</h3>
+                <button onclick="switchTab('newsletter')" class="text-xs font-semibold text-blue-400 hover:underline">View All</button>
+              </div>
+              <div class="space-y-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-[#050608] border border-[#1e2736] space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-white">Admin Panel Live Sync &amp; Enforcement Engine</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-400">Command</span>
+                  </div>
+                  <p class="text-zinc-400">All moderation commands now mutate the shared roster store (`siu_roster_v1`), track expirations, and auto-refresh across every tab.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-[#050608] border border-[#1e2736] space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-white">Operation Nightshade — UC Check-In Reminder</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400">Active Op</span>
+                  </div>
+                  <p class="text-zinc-400">All undercover personnel deployed on SIU-2027-001 must maintain 15-minute encrypted check-ins on TAC-1.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-[#050608] border border-[#1e2736] space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-white">Weekly Briefing Scheduled</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400">Briefing</span>
+                  </div>
+                  <p class="text-zinc-400">Command Staff will review pending applications and open warrant requests Friday at 7:00 PM EST.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="siu-card rounded-2xl p-5 space-y-4">
+              <h3 class="text-sm font-bold text-white">Shift Readiness &amp; Command</h3>
+              <div id="welcome-command-list" class="space-y-2.5 text-xs"></div>
+              <div class="pt-2 border-t border-[#1e2736] text-[11px] text-zinc-400 flex items-center justify-between">
+                <span>Defcon / Readiness</span>
+                <span class="font-bold text-emerald-400">GREEN • Normal Ops</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ABOUT US -->
+        <section id="tab-about-us" class="tab-panel hidden space-y-6">
+          <div class="siu-card rounded-2xl p-6 space-y-3">
+            <h2 class="text-xl font-bold text-white">About Us</h2>
+            <p class="text-sm text-zinc-400 leading-relaxed max-w-3xl">
+              The Project California Special Investigations Unit (SIU) is dedicated to long-term criminal investigations, organized crime infiltration, undercover surveillance, and evidence-backed prosecutions across the state.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="siu-card rounded-2xl p-5 space-y-2">
+              <h3 class="font-bold text-amber-400 uppercase tracking-wider">Integrity</h3>
+              <p class="text-zinc-400 leading-relaxed">Every case file is built on verified, timestamped, unedited evidence and strict chain-of-custody standards.</p>
+            </div>
+            <div class="siu-card rounded-2xl p-5 space-y-2">
+              <h3 class="font-bold text-blue-400 uppercase tracking-wider">Discretion</h3>
+              <p class="text-zinc-400 leading-relaxed">Active undercover operations and restricted intelligence remain strictly confidential within authorized SIU channels.</p>
+            </div>
+            <div class="siu-card rounded-2xl p-5 space-y-2">
+              <h3 class="font-bold text-emerald-400 uppercase tracking-wider">Precision</h3>
+              <p class="text-zinc-400 leading-relaxed">Close coordination between Investigative and Tactical divisions ensures safe, lawful warrant executions.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. CHAIN OF COMMAND (Live synced with siu_roster_v1) -->
+        <section id="tab-coc" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-bold text-white">Chain of Command</h2>
+              <p class="text-sm text-zinc-400">Official Project California — SIU rank hierarchy with live assigned personnel.</p>
+            </div>
+            <button onclick="refreshRoster(true)" class="px-3.5 py-2 rounded-xl bg-[#10151f] border border-[#1e2736] hover:border-blue-500/50 text-xs font-semibold text-zinc-200 transition">Sync Roster</button>
+          </div>
+          <div id="coc-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- 4. NEWSLETTER -->
+        <section id="tab-newsletter" class="tab-panel hidden space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-white">Newsletter</h2>
+            <p class="text-sm text-zinc-400">Official briefings, promotions, and division announcements.</p>
+          </div>
+          <div class="siu-card rounded-2xl p-5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-white">Restricted Area Access Code Protection Live</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">HQ Update</span>
+            </div>
+            <p class="text-xs text-zinc-400">Admin Panel, Staff Overview, and Portal Overview are locked to Owner and Command personnel only.</p>
+          </div>
+          <div class="siu-card rounded-2xl p-5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-white">Official SIU Roster Synchronized</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">Operations</span>
+            </div>
+            <p class="text-xs text-zinc-400">All 17 official SIU ranks across Executive &amp; High Command, Command Staff, Supervisory Staff, and Investigative Personnel are now live-synced.</p>
+          </div>
+        </section>
+
+        <!-- 5. CALENDAR -->
+        <section id="tab-calendar" class="tab-panel hidden space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-white">Calendar</h2>
+            <p class="text-sm text-zinc-400">Upcoming trainings, briefings, and joint operations.</p>
+          </div>
+          <div class="siu-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-[#050608] text-zinc-400 uppercase text-[10px] border-b border-[#1e2736]">
+                  <tr>
+                    <th class="px-5 py-3">Schedule</th>
+                    <th class="px-5 py-3">Event</th>
+                    <th class="px-5 py-3">Division</th>
+                    <th class="px-5 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#1e2736]">
+                  <tr class="hover:bg-white/[0.02]">
+                    <td class="px-5 py-3 text-zinc-300 tabular-nums">Fridays • 7:00 PM EST</td>
+                    <td class="px-5 py-3 font-semibold text-white">Weekly SIU Briefing &amp; Case Review</td>
+                    <td class="px-5 py-3 text-zinc-400">All Units</td>
+                    <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-400">Scheduled</span></td>
+                  </tr>
+                  <tr class="hover:bg-white/[0.02]">
+                    <td class="px-5 py-3 text-zinc-300 tabular-nums">Saturdays • 8:00 PM EST</td>
+                    <td class="px-5 py-3 font-semibold text-white">Undercover &amp; Surveillance Training</td>
+                    <td class="px-5 py-3 text-zinc-400">Investigative</td>
+                    <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400">Mandatory</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. SOP & HANDBOOK -->
+        <section id="tab-sop" class="tab-panel hidden space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-white">SOP &amp; Handbook</h2>
+            <p class="text-sm text-zinc-400">Standard Operating Procedures for SIU personnel.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="siu-card rounded-2xl p-5 space-y-2">
+              <h3 class="font-bold text-white">1. Chain of Command</h3>
+              <p class="text-zinc-400">Always escalate operational issues, warrant requests, and complaints through the official Chain of Command.</p>
+            </div>
+            <div class="siu-card rounded-2xl p-5 space-y-2">
+              <h3 class="font-bold text-white">2. Evidence Handling</h3>
+              <p class="text-zinc-400">All recordings, photos, and radio logs must remain unedited and attached directly to the assigned case file.</p>
+            </div>
+            <div class="siu-card rounded-2xl p-5 space-y-2">
+              <h3 class="font-bold text-white">3. Undercover Operations</h3>
+              <p class="text-zinc-400">UC deployments require Supervisory or Command authorization and 15-minute radio check-ins.</p>
+            </div>
+            <div class="siu-card rounded-2xl p-5 space-y-2">
+              <h3 class="font-bold text-white">4. Confidentiality</h3>
+              <p class="text-zinc-400">Never share active case details or restricted portal information outside authorized SIU channels.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. FIELD DUTIES -->
+        <section id="tab-field-duties" class="tab-panel hidden space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-white">Field Duties</h2>
+            <p class="text-sm text-zinc-400">Core patrol, surveillance, and investigative tasks.</p>
+          </div>
+          <div class="siu-card rounded-2xl p-5 space-y-2.5 text-xs text-zinc-300">
+            <div class="px-3.5 py-2.5 rounded-xl bg-[#050608] border border-[#1e2736]">• Conduct plainclothes and unmarked surveillance on active targets.</div>
+            <div class="px-3.5 py-2.5 rounded-xl bg-[#050608] border border-[#1e2736]">• Log all evidence with accurate dates, times, and locations.</div>
+            <div class="px-3.5 py-2.5 rounded-xl bg-[#050608] border border-[#1e2736]">• Coordinate with Tactical Division before executing high-risk warrants.</div>
+            <div class="px-3.5 py-2.5 rounded-xl bg-[#050608] border border-[#1e2736]">• Update open case file statuses prior to ending shift.</div>
+          </div>
+        </section>
+
+        <!-- 8. CASE FILE CHECKLIST -->
+        <section id="tab-checklist" class="tab-panel hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-bold text-white">Case File Checklist</h2>
+              <p class="text-sm text-zinc-400">Confirm every requirement before submitting to Command.</p>
+            </div>
+            <span id="checklist-progress" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30 tabular-nums">0 / 5 Checked</span>
+          </div>
+          <div class="siu-card rounded-2xl p-5 space-y-2.5 text-xs text-zinc-200">
+            <label class="flex items-center gap-3 px-3.5 py-3 rounded-xl bg-[#050608] border border-[#1e2736] cursor-pointer"><input type="checkbox" onchange="updateChecklistProgress()" class="chk-item accent-blue-500 w-4 h-4" /> Suspect full name, known aliases, and identifiers</label>
+            <label class="flex items-center gap-3 px-3.5 py-3 rounded-xl bg-[#050608] border border-[#1e2736] cursor-pointer"><input type="checkbox" onchange="updateChecklistProgress()" class="chk-item accent-blue-500 w-4 h-4" /> Incident summary with exact dates, times, and locations</label>
+            <label class="flex items-center gap-3 px-3.5 py-3 rounded-xl bg-[#050608] border border-[#1e2736] cursor-pointer"><input type="checkbox" onchange="updateChecklistProgress()" class="chk-item accent-blue-500 w-4 h-4" /> Attached photo, video, or audio evidence</label>
+            <label class="flex items-center gap-3 px-3.5 py-3 rounded-xl bg-[#050608] border border-[#1e2736] cursor-pointer"><input type="checkbox" onchange="updateChecklistProgress()" class="chk-item accent-blue-500 w-4 h-4" /> Witness &amp; officer statements documented</label>
+            <label class="flex items-center gap-3 px-3.5 py-3 rounded-xl bg-[#050608] border border-[#1e2736] cursor-pointer"><input type="checkbox" onchange="updateChecklistProgress()" class="chk-item accent-blue-500 w-4 h-4" /> Applicable charges listed &amp; supervisory review ready</label>
+          </div>
+        </section>
+
+        <!-- 9. UC OP BRIEFING -->
+        <section id="tab-uc-op" class="tab-panel hidden space-y-4">
+          <div class="siu-card rounded-2xl p-6 space-y-3 border-red-500/30">
+            <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-500/15 text-red-400 border border-red-500/30">Confidential Briefing</span>
+            <h2 class="text-xl font-bold text-white">UC Op Briefing</h2>
+            <p class="text-sm text-zinc-400 leading-relaxed">
+              Objective: Gather intelligence on organized crime leadership, meeting locations, and supply routes while maintaining cover integrity. Use TAC-1 for encrypted check-ins and await Command authorization prior to any takedown.
+            </p>
+          </div>
+        </section>
+
+        <!-- 10. CASES -->
+        <section id="tab-cases" class="tab-panel hidden space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-white">Cases</h2>
+            <p class="text-sm text-zinc-400">Active and archived SIU investigative files.</p>
+          </div>
+          <div class="siu-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-[#050608] text-zinc-400 uppercase text-[10px] border-b border-[#1e2736]">
+                  <tr>
+                    <th class="px-5 py-3">Case ID</th>
+                    <th class="px-5 py-3">Operation / Title</th>
+                    <th class="px-5 py-3">Lead</th>
+                    <th class="px-5 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#1e2736]">
+                  <tr class="hover:bg-white/[0.02]">
+                    <td class="px-5 py-3 font-semibold text-blue-400 tabular-nums">SIU-2027-001</td>
+                    <td class="px-5 py-3 font-semibold text-white">Operation Nightshade (UC)</td>
+                    <td class="px-5 py-3 text-zinc-400">INV-11</td>
+                    <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400">Active</span></td>
+                  </tr>
+                  <tr class="hover:bg-white/[0.02]">
+                    <td class="px-5 py-3 font-semibold text-blue-400 tabular-nums">SIU-2027-002</td>
+                    <td class="px-5 py-3 font-semibold text-white">Docklands Arms Trafficking</td>
+                    <td class="px-5 py-3 text-zinc-400">INV-12</td>
+                    <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400">Under Review</span></td>
+                  </tr>
+                  <tr class="hover:bg-white/[0.02]">
+                    <td class="px-5 py-3 font-semibold text-blue-400 tabular-nums">SIU-2026-089</td>
+                    <td class="px-5 py-3 font-semibold text-white">Highway Corridor Ring</td>
+                    <td class="px-5 py-3 text-zinc-400">INV-14</td>
+                    <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-700/50 text-zinc-300">Archived</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11. RADIO COMMS -->
+        <section id="tab-radio-comms" class="tab-panel hidden space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-white">Radio Comms</h2>
+            <p class="text-sm text-zinc-400">Standard 10-codes and tactical check-in format.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="siu-card rounded-2xl p-5 space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-blue-400">10-Codes Reference</div>
+              <div class="space-y-1.5 text-zinc-300">
+                <div><span class="font-bold text-white tabular-nums">10-4</span> — Message received / acknowledged</div>
+                <div><span class="font-bold text-white tabular-nums">10-8</span> — In service / available</div>
+                <div><span class="font-bold text-white tabular-nums">10-20</span> — Current location</div>
+                <div><span class="font-bold text-white tabular-nums">10-23</span> — Arrived on scene</div>
+                <div><span class="font-bold text-white tabular-nums">10-99</span> — Emergency / Officer needs backup</div>
+              </div>
+            </div>
+            <div class="siu-card rounded-2xl p-5 space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Check-In Format</div>
+              <div class="p-3.5 rounded-xl bg-[#050608] border border-[#1e2736] font-mono text-zinc-300">
+                "[Callsign] to Dispatch, 10-8 on SIU TAC-1, monitoring [Location]."
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 12. RADIO RECORDINGS -->
+        <section id="tab-radio-recordings" class="tab-panel hidden space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-white">Radio Recordings</h2>
+            <p class="text-sm text-zinc-400">Archived operational audio logs and transcripts.</p>
+          </div>
+          <div class="siu-card rounded-2xl p-8 text-center text-xs text-zinc-500">
+            No radio recordings uploaded yet.
+          </div>
+        </section>
+
+        <!-- 13. MESSAGE HIGH COMMAND -->
+        <section id="tab-hc-message" class="tab-panel hidden space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-white">Message High Command</h2>
+            <p class="text-sm text-zinc-400">Submit a confidential inquiry directly to Executive &amp; High Command.</p>
+          </div>
+          <form onsubmit="event.preventDefault(); this.reset(); showToast('Message sent to High Command.');" class="siu-card rounded-2xl p-5 space-y-4 max-w-2xl">
+            <input type="text" required placeholder="Subject" class="siu-input w-full rounded-xl px-3.5 py-2.5 text-xs" />
+            <textarea required rows="4" placeholder="Write your message..." class="siu-input w-full rounded-xl px-3.5 py-2.5 text-xs"></textarea>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition">Send Message</button>
+          </form>
+        </section>
+
+        <!-- 14. SUGGESTIONS -->
+        <section id="tab-suggestions" class="tab-panel hidden space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-white">Suggestions</h2>
+            <p class="text-sm text-zinc-400">Share ideas to improve SIU training, operations, or this portal.</p>
+          </div>
+          <form onsubmit="event.preventDefault(); this.reset(); showToast('Suggestion submitted!');" class="siu-card rounded-2xl p-5 space-y-4 max-w-2xl">
+            <input type="text" required placeholder="Category / Topic" class="siu-input w-full rounded-xl px-3.5 py-2.5 text-xs" />
+            <textarea required rows="4" placeholder="Describe your suggestion..." class="siu-input w-full rounded-xl px-3.5 py-2.5 text-xs"></textarea>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition">Submit Suggestion</button>
+          </form>
+        </section>
+
+        <!-- 15. APPLICATION CENTER -->
+        <section id="tab-apply" class="tab-panel hidden space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-white">Application Center</h2>
+            <p class="text-sm text-zinc-400">Apply to join the Project California Special Investigations Unit.</p>
+          </div>
+          <form onsubmit="event.preventDefault(); this.reset(); showToast('Application submitted for review!');" class="siu-card rounded-2xl p-5 space-y-4 max-w-2xl">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input type="text" required placeholder="Discord Username" class="siu-input rounded-xl px-3.5 py-2.5 text-xs" />
+              <input type="text" required placeholder="Current Rank / Callsign" class="siu-input rounded-xl px-3.5 py-2.5 text-xs" />
+            </div>
+            <textarea required rows="4" placeholder="Why do you want to join SIU? Include investigative experience." class="siu-input w-full rounded-xl px-3.5 py-2.5 text-xs"></textarea>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition">Submit Application</button>
+          </form>
+        </section>
+
+        <!-- 16. MY APPLICATION RESULTS -->
+        <section id="tab-results" class="tab-panel hidden space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-white">My Application Results</h2>
+            <p class="text-sm text-zinc-400">Check status and feedback for your submitted SIU applications.</p>
+          </div>
+          <div class="siu-card rounded-2xl p-8 text-center text-xs text-zinc-500">
+            No graded applications found for your account yet.
+          </div>
+        </section>
+
+        <!-- 17. INTERVIEW ROOM -->
+        <section id="tab-interview" class="tab-panel hidden space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-white">Interview Room</h2>
+            <p class="text-sm text-zinc-400">Standardized candidate interview prompts.</p>
+          </div>
+          <div class="siu-card rounded-2xl p-5 space-y-2.5 text-xs text-zinc-300">
+            <div class="px-3.5 py-2.5 rounded-xl bg-[#050608] border border-[#1e2736]">1. Describe your prior investigative or tactical experience.</div>
+            <div class="px-3.5 py-2.5 rounded-xl bg-[#050608] border border-[#1e2736]">2. How do you handle confidential case intelligence?</div>
+            <div class="px-3.5 py-2.5 rounded-xl bg-[#050608] border border-[#1e2736]">3. Walk through a scenario where your undercover cover is compromised.</div>
+          </div>
+        </section>
+
+        <!-- 18. APPLICATION GRADER -->
+        <section id="tab-grader" class="tab-panel hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-white">Application Grader</h2>
+              <p class="text-sm text-zinc-400">7-question rubric scored out of 70 points.</p>
+            </div>
+            <div class="px-4 py-2 rounded-xl bg-[#10151f] border border-[#1e2736] text-sm font-extrabold text-amber-400 tabular-nums">
+              Total: <span id="grader-total">0</span> / 70
+            </div>
+          </div>
+          <div id="grader-inputs" class="siu-card rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs"></div>
+        </section>
+
+        <!-- 19. ADMIN PANEL (RESTRICTED) -->
+        <section id="tab-admin" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-500/15 text-red-400 border border-red-500/30 mb-2">Restricted • Owner &amp; Command Only</span>
+              <h2 class="text-xl font-bold text-white">Admin Panel</h2>
+              <p class="text-sm text-zinc-400">Live roster enforcement, rank assignments, expirations, and audit logging.</p>
+            </div>
+            <div class="flex flex-col items-end gap-1.5">
+              <button onclick="refreshRoster(true)" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition shadow-lg">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Refresh Roster
+              </button>
+              <span id="admin-last-synced" class="text-[11px] text-zinc-500 tabular-nums">Last synced: —</span>
+            </div>
+          </div>
+
+          <!-- Moderation & Enforcement Commands -->
+          <div class="siu-card rounded-2xl p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-white">Moderation &amp; Enforcement Commands</h3>
+              <span id="mod-context-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-zinc-800 text-zinc-300 border border-zinc-700">Action: Assign Rank</span>
+            </div>
+
+            <form onsubmit="executeModCommand(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1">
+                  <label for="mod-target" class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Target Discord Username (Select or Type New)</label>
+                  <input id="mod-target" list="roster-datalist" type="text" required placeholder="@username" class="siu-input w-full rounded-xl px-3.5 py-2.5 text-xs" />
+                  <datalist id="roster-datalist"></datalist>
+                </div>
+
+                <div class="space-y-1">
+                  <label for="mod-action" class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Action</label>
+                  <select id="mod-action" onchange="updateModDynamicFields()" class="siu-input w-full rounded-xl px-3.5 py-2.5 text-xs">
+                    <option value="Assign Rank">Assign Rank</option>
+                    <option value="Unassign / Demote Rank">Unassign / Demote Rank</option>
+                    <option value="Timeout / Mute">Timeout / Mute</option>
+                    <option value="Temporary Ban">Temporary Ban</option>
+                    <option value="Permanent Ban">Permanent Ban</option>
+                    <option value="Suspend from SIU">Suspend from SIU</option>
+                    <option value="Unban / Lift Restriction">Unban / Lift Restriction</option>
+                    <option value="Issue Warning">Issue Warning</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Dynamic Duration Controls -->
+              <div id="mod-duration-group" class="hidden p-4 rounded-xl bg-[#050608] border border-amber-500/30 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Duration Required</label>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="setModDurationPreset(15, 'Minutes')" class="px-2.5 py-1 rounded-lg bg-[#10151f] border border-[#1e2736] hover:border-amber-400 text-[11px] font-semibold text-zinc-200 transition">15m</button>
+                    <button type="button" onclick="setModDurationPreset(1, 'Hours')" class="px-2.5 py-1 rounded-lg bg-[#10151f] border border-[#1e2736] hover:border-amber-400 text-[11px] font-semibold text-zinc-200 transition">1h</button>
+                    <button type="button" onclick="setModDurationPreset(24, 'Hours')" class="px-2.5 py-1 rounded-lg bg-[#10151f] border border-[#1e2736] hover:border-amber-400 text-[11px] font-semibold text-zinc-200 transition">24h</button>
+                    <button type="button" onclick="setModDurationPreset(7, 'Days')" class="px-2.5 py-1 rounded-lg bg-[#10151f] border border-[#1e2736] hover:border-amber-400 text-[11px] font-semibold text-zinc-200 transition">7d</button>
+                    <button type="button" onclick="setModDurationPreset(30, 'Days')" class="px-2.5 py-1 rounded-lg bg-[#10151f] border border-[#1e2736] hover:border-amber-400 text-[11px] font-semibold text-zinc-200 transition">30d</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="space-y-1">
+                    <label for="mod-duration-value" class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Length</label>
+                    <input id="mod-duration-value" type="number" min="1" value="24" class="siu-input w-full rounded-xl px-3.5 py-2 text-xs tabular-nums" />
+                  </div>
+                  <div class="space-y-1">
+                    <label for="mod-duration-unit" class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Unit</label>
+                    <select id="mod-duration-unit" class="siu-input w-full rounded-xl px-3.5 py-2 text-xs">
+                      <option value="Minutes">Minutes</option>
+                      <option value="Hours" selected>Hours</option>
+                      <option value="Days">Days</option>
+                      <option value="Weeks">Weeks</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Dynamic SIU Official Roster Rank Selector -->
+              <div id="mod-rank-group" class="p-4 rounded-xl bg-[#050608] border border-blue-500/30 space-y-2">
+                <label for="mod-rank-select" class="block text-[10px] font-bold uppercase tracking-wider text-blue-400">Project California — SIU Official Roster Rank</label>
+                <select id="mod-rank-select" class="siu-input w-full rounded-xl px-3.5 py-2.5 text-xs">
+                  <option value="Unassigned">Unassigned (Remove Rank)</option>
+                  <optgroup label="Executive & High Command">
+                    <option value="(SIU) Division Director / Oversight">(SIU) Division Director / Oversight</option>
+                    <option value="(SIU) Commissioner">(SIU) Commissioner</option>
+                    <option value="(SIU) Deputy Commissioner">(SIU) Deputy Commissioner</option>
+                    <option value="(SIU) Superintendent">(SIU) Superintendent</option>
+                  </optgroup>
+                  <optgroup label="Command Staff">
+                    <option value="(SIU) Commander of Investigations">(SIU) Commander of Investigations</option>
+                    <option value="(SIU) Deputy Commander of Investigations">(SIU) Deputy Commander of Investigations</option>
+                    <option value="(SIU) Assistant Commander of Investigations">(SIU) Assistant Commander of Investigations</option>
+                    <option value="(SIU) Chief Of Investigations">(SIU) Chief Of Investigations</option>
+                    <option value="(SIU) Lieutenant">(SIU) Lieutenant</option>
+                    <option value="(SIU) Investigator Major">(SIU) Investigator Major</option>
+                  </optgroup>
+                  <optgroup label="Supervisory Staff">
+                    <option value="(SIU) Senior Supervisory Investigator">(SIU) Senior Supervisory Investigator</option>
+                    <option value="(SIU) Supervisory Investigator">(SIU) Supervisory Investigator</option>
+                    <option value="(SIU) Lead Investigator">(SIU) Lead Investigator</option>
+                  </optgroup>
+                  <optgroup label="Investigative Personnel">
+                    <option value="(SIU) Senior Investigator">(SIU) Senior Investigator</option>
+                    <option value="(SIU) Investigator">(SIU) Investigator</option>
+                    <option value="(SIU) Deputy Investigator">(SIU) Deputy Investigator</option>
+                    <option value="(SIU) Trainee Investigator">(SIU) Trainee Investigator</option>
+                  </optgroup>
+                </select>
+                <p class="text-[11px] text-zinc-500">Executive &amp; High Command / Command Staff ranks automatically grant <span class="text-amber-400 font-semibold">Command</span> portal access.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1">
+                  <label for="mod-evidence" class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Evidence / Log Link (Optional)</label>
+                  <input id="mod-evidence" type="url" placeholder="https://..." class="siu-input w-full rounded-xl px-3.5 py-2.5 text-xs" />
+                </div>
+                <div class="space-y-1">
+                  <label for="mod-reason" class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Reason / Notes</label>
+                  <textarea id="mod-reason" rows="2" required placeholder="Official reason and enforcement notes..." class="siu-input w-full rounded-xl px-3.5 py-2 text-xs"></textarea>
+                </div>
+              </div>
+
+              <div class="flex justify-end pt-1">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition">
+                  Execute Command
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Managed Member List with Quick Actions -->
+          <div class="siu-card rounded-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#1e2736] flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white">Managed Roster &amp; Enforcement Status</h3>
+                <p class="text-[11px] text-zinc-400">Direct view of `siu_roster_v1` with instant moderation quick actions.</p>
+              </div>
+              <button onclick="refreshRoster(true)" class="px-3 py-1.5 rounded-lg bg-[#050608] border border-[#1e2736] hover:border-blue-500/50 text-xs font-semibold text-blue-400 transition">
+                Refresh Roster
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-[#050608] text-zinc-400 uppercase text-[10px] border-b border-[#1e2736]">
+                  <tr>
+                    <th class="px-4 py-3">User</th>
+                    <th class="px-4 py-3">SIU Rank</th>
+                    <th class="px-4 py-3">Portal Role</th>
+                    <th class="px-4 py-3">Status / Expiry</th>
+                    <th class="px-4 py-3">Warnings</th>
+                    <th class="px-4 py-3 text-right">Quick Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-roster-body" class="divide-y divide-[#1e2736]"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Moderation & Enforcement History -->
+          <div class="siu-card rounded-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#1e2736] flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Moderation &amp; Enforcement History</h3>
+              <button onclick="clearModHistory()" class="text-xs font-semibold text-red-400 hover:underline">Clear Log</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-[#050608] text-zinc-400 uppercase text-[10px] border-b border-[#1e2736]">
+                  <tr>
+                    <th class="px-4 py-3">Timestamp</th>
+                    <th class="px-4 py-3">Target</th>
+                    <th class="px-4 py-3">Action</th>
+                    <th class="px-4 py-3">Duration / Rank Detail</th>
+                    <th class="px-4 py-3">Moderator</th>
+                    <th class="px-4 py-3">Reason</th>
+                    <th class="px-4 py-3">Evidence</th>
+                  </tr>
+                </thead>
+                <tbody id="mod-history-body" class="divide-y divide-[#1e2736]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 20. STAFF OVERVIEW (RESTRICTED) -->
+        <section id="tab-staff-overview" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 mb-2">Restricted • Owner &amp; Command Only</span>
+              <h2 class="text-xl font-bold text-white">Staff Overview</h2>
+              <p class="text-sm text-zinc-400">Live roster snapshot synced from `siu_roster_v1`.</p>
+            </div>
+            <button onclick="refreshRoster(true)" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition">Sync / Refresh</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="siu-card rounded-2xl p-5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Total Roster</div>
+              <div id="staff-kpi-total" class="mt-1.5 text-2xl font-extrabold text-white tabular-nums">0</div>
+            </div>
+            <div class="siu-card rounded-2xl p-5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Command / High Command</div>
+              <div id="staff-kpi-cmd" class="mt-1.5 text-2xl font-extrabold text-blue-400 tabular-nums">0</div>
+            </div>
+            <div class="siu-card rounded-2xl p-5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Active</div>
+              <div id="staff-kpi-active" class="mt-1.5 text-2xl font-extrabold text-emerald-400 tabular-nums">0</div>
+            </div>
+          </div>
+
+          <div class="siu-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-[#050608] text-zinc-400 uppercase text-[10px] border-b border-[#1e2736]">
+                  <tr>
+                    <th class="px-5 py-3">Discord User</th>
+                    <th class="px-5 py-3">Callsign</th>
+                    <th class="px-5 py-3">SIU Rank</th>
+                    <th class="px-5 py-3">Portal Role</th>
+                    <th class="px-5 py-3">Status</th>
+                    <th class="px-5 py-3">Warnings</th>
+                  </tr>
+                </thead>
+                <tbody id="staff-overview-body" class="divide-y divide-[#1e2736]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 21. PORTAL OVERVIEW (RESTRICTED) -->
+        <section id="tab-portal-overview" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mb-2">Restricted • Live Sessions</span>
+              <h2 class="text-xl font-bold text-white">Portal Overview</h2>
+              <p class="text-sm text-zinc-400">All users who have signed into this portal (`siu_portal_sessions_v1`).</p>
+            </div>
+            <button onclick="refreshRoster(true)" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition">Refresh</button>
+          </div>
+
+          <div class="siu-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-[#050608] text-zinc-400 uppercase text-[10px] border-b border-[#1e2736]">
+                  <tr>
+                    <th class="px-5 py-3">Discord Username</th>
+                    <th class="px-5 py-3">Member Type</th>
+                    <th class="px-5 py-3">Callsign / Rank</th>
+                    <th class="px-5 py-3">Portal Role</th>
+                    <th class="px-5 py-3">Login Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="portal-overview-body" class="divide-y divide-[#1e2736]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
 
   <script>
+    // Unified localStorage keys
+    const KEY_USER = 'siu_portal_user_v1';
+    const KEY_SESSIONS = 'siu_portal_sessions_v1';
+    const KEY_ROSTER = 'siu_roster_v1';
+    const KEY_MOD_LOGS = 'siu_mod_logs_v1';
+
+    const RESTRICTED_CODES = {
+      'SIU-OWNER-99': 'Owner',
+      'SIU-CMD-2027': 'Command'
+    };
+
+    const AUTHORIZED_ROSTER_ROLES = {
+      october: 'Owner',
+      ollie: 'Owner',
+      northernenforcement: 'Command',
+      johanneulenberg: 'Command'
+    };
+
+    const DURATION_ACTIONS = ['Timeout / Mute', 'Temporary Ban', 'Suspend from SIU'];
+    const RANK_ACTIONS = ['Assign Rank', 'Unassign / Demote Rank'];
+
+    const EXECUTIVE_AND_COMMAND_RANKS = [
+      '(SIU) Division Director / Oversight',
+      '(SIU) Commissioner',
+      '(SIU) Deputy Commissioner',
+      '(SIU) Superintendent',
+      '(SIU) Commander of Investigations',
+      '(SIU) Deputy Commander of Investigations',
+      '(SIU) Assistant Commander of Investigations',
+      '(SIU) Chief Of Investigations',
+      '(SIU) Lieutenant',
+      '(SIU) Investigator Major'
+    ];
+
+    const SIU_ROSTER_GROUPS = [
+      {
+        title: 'Executive & High Command',
+        accent: 'text-amber-400',
+        ranks: [
+          '(SIU) Division Director / Oversight',
+          '(SIU) Commissioner',
+          '(SIU) Deputy Commissioner',
+          '(SIU) Superintendent'
+        ]
+      },
+      {
+        title: 'Command Staff',
+        accent: 'text-blue-400',
+        ranks: [
+          '(SIU) Commander of Investigations',
+          '(SIU) Deputy Commander of Investigations',
+          '(SIU) Assistant Commander of Investigations',
+          '(SIU) Chief Of Investigations',
+          '(SIU) Lieutenant',
+          '(SIU) Investigator Major'
+        ]
+      },
+      {
+        title: 'Supervisory Staff',
+        accent: 'text-purple-400',
+        ranks: [
+          '(SIU) Senior Supervisory Investigator',
+          '(SIU) Supervisory Investigator',
+          '(SIU) Lead Investigator'
+        ]
+      },
+      {
+        title: 'Investigative Personnel',
+        accent: 'text-emerald-400',
+        ranks: [
+          '(SIU) Senior Investigator',
+          '(SIU) Investigator',
+          '(SIU) Deputy Investigator',
+          '(SIU) Trainee Investigator'
+        ]
+      }
+    ];
+
+    const DEFAULT_ROSTER = [
+      {
+        id: 'm-ollie',
+        username: '@ollie',
+        callsign: 'SIU-01',
+        rank: '(SIU) Commissioner',
+        role: 'Owner',
+        status: 'Active',
+        suspendedUntil: null,
+        bannedUntil: null,
+        mutedUntil: null,
+        warnings: 0,
+        notes: 'High Command',
+        updatedAt: Date.now()
+      },
+      {
+        id: 'm-october',
+        username: '@october',
+        callsign: 'SIU-02',
+        rank: '(SIU) Deputy Commissioner',
+        role: 'Owner',
+        status: 'Active',
+        suspendedUntil: null,
+        bannedUntil: null,
+        mutedUntil: null,
+        warnings: 0,
+        notes: 'Portal Owner',
+        updatedAt: Date.now()
+      },
+      {
+        id: 'm-north',
+        username: '@northernenforcement',
+        callsign: 'CMD-01',
+        rank: '(SIU) Commander of Investigations',
+        role: 'Command',
+        status: 'Active',
+        suspendedUntil: null,
+        bannedUntil: null,
+        mutedUntil: null,
+        warnings: 0,
+        notes: 'Command Staff',
+        updatedAt: Date.now()
+      },
+      {
+        id: 'm-johan',
+        username: '@johanneulenberg',
+        callsign: 'CMD-02',
+        rank: '(SIU) Lieutenant',
+        role: 'Command',
+        status: 'Active',
+        suspendedUntil: null,
+        bannedUntil: null,
+        mutedUntil: null,
+        warnings: 0,
+        notes: 'Command Staff',
+        updatedAt: Date.now()
+      }
+    ];
+
     const TAB_TITLES = {
       'welcome': 'Welcome',
       'about-us': 'About Us',
@@ -658,95 +1137,834 @@
       'sop': 'SOP & Handbook',
       'field-duties': 'Field Duties',
       'checklist': 'Case File Checklist',
-      'uc-op': 'UC Mafia Op Briefing',
-      'cases': 'Cases Registry',
+      'uc-op': 'UC Op Briefing',
+      'cases': 'Cases',
       'radio-comms': 'Radio Comms',
       'radio-recordings': 'Radio Recordings',
       'hc-message': 'Message High Command',
-      'suggestions': 'Suggestions / Feedback',
+      'suggestions': 'Suggestions',
       'apply': 'Application Center',
       'results': 'My Application Results',
       'interview': 'Interview Room',
-      'grader': 'Application Grader (/70)'
+      'grader': 'Application Grader',
+      'admin': 'Admin Panel',
+      'staff-overview': 'Staff Overview',
+      'portal-overview': 'Portal Overview'
     };
 
-    function toggleSidebar(open) {
-      const sb = document.getElementById('sidebar');
-      const bd = document.getElementById('sidebar-backdrop');
-      if (!sb || !bd) return;
-      if (open) {
-        sb.classList.remove('-translate-x-full');
-        bd.classList.remove('hidden');
-      } else {
-        sb.classList.add('-translate-x-full');
-        bd.classList.add('hidden');
+    let roster = loadJSON(KEY_ROSTER, DEFAULT_ROSTER);
+    let modLogs = loadJSON(KEY_MOD_LOGS, []);
+    let portalSessions = loadJSON(KEY_SESSIONS, []);
+    let currentUser = loadJSON(KEY_USER, null);
+
+    // Ensure initial roster persists
+    if (!localStorage.getItem(KEY_ROSTER)) {
+      saveJSON(KEY_ROSTER, roster);
+    }
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
       }
     }
 
+    function saveJSON(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch {}
+    }
+
+    function normalizeDiscord(name) {
+      return (name || '').trim().toLowerCase().replace(/^@+/, '');
+    }
+
+    function formatDiscord(name) {
+      const clean = (name || '').trim();
+      if (!clean) return '';
+      return clean.startsWith('@') ? clean : `@${clean}`;
+    }
+
+    function unitToMs(amount, unit) {
+      const n = Math.max(1, Number(amount) || 1);
+      if (unit === 'Minutes') return n * 60 * 1000;
+      if (unit === 'Hours') return n * 60 * 60 * 1000;
+      if (unit === 'Days') return n * 24 * 60 * 60 * 1000;
+      if (unit === 'Weeks') return n * 7 * 24 * 60 * 60 * 1000;
+      return n * 60 * 60 * 1000;
+    }
+
+    function formatExpiry(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function resolveRoleFromCode(code) {
+      if (!code) return null;
+      return RESTRICTED_CODES[code.trim()] || null;
+    }
+
+    function resolveRoleFromRoster(discord) {
+      const norm = normalizeDiscord(discord);
+      if (!norm) return 'Member';
+      if (AUTHORIZED_ROSTER_ROLES[norm]) return AUTHORIZED_ROSTER_ROLES[norm];
+      const match = roster.find(m => normalizeDiscord(m.username) === norm);
+      if (match && ['Owner', 'Command'].includes(match.role)) return match.role;
+      return 'Member';
+    }
+
+    function getActiveRole() {
+      if (!currentUser) return 'Member';
+      return ['Owner', 'Command'].includes(currentUser.role) ? currentUser.role : 'Member';
+    }
+
+    function isRestrictedAuthorized() {
+      return ['Owner', 'Command'].includes(getActiveRole());
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    function toggleSidebar(forceOpen) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (!sidebar) return;
+      const shouldOpen = typeof forceOpen === 'boolean'
+        ? forceOpen
+        : sidebar.classList.contains('-translate-x-full');
+      sidebar.classList.toggle('-translate-x-full', !shouldOpen);
+      if (backdrop) backdrop.classList.toggle('hidden', !shouldOpen);
+    }
+
     function switchTab(tabId) {
+      const restrictedTabs = ['admin', 'staff-overview', 'portal-overview'];
+      if (restrictedTabs.includes(tabId) && !isRestrictedAuthorized()) {
+        showToast('Access denied — Owner or Command role required.');
+        tabId = 'welcome';
+      }
+
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      const target = document.getElementById('tab-' + tabId);
+      const target = document.getElementById(`tab-${tabId}`);
       if (target) target.classList.remove('hidden');
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.getAttribute('data-tab') === tabId;
-        btn.classList.toggle('bg-[#3b82f6]/15', active);
-        btn.classList.toggle('text-[#3b82f6]', active);
-        btn.classList.toggle('text-[#94a3b8]', !active);
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('bg-blue-500/15', active);
+        btn.classList.toggle('text-blue-400', active);
+        btn.classList.toggle('text-zinc-400', !active);
         btn.classList.toggle('hover:bg-white/5', !active);
       });
 
       const titleEl = document.getElementById('header-title');
       if (titleEl) titleEl.textContent = TAB_TITLES[tabId] || 'SIU Portal';
+
+      if (tabId === 'admin') renderAdminPanel();
+      if (tabId === 'staff-overview') renderStaffOverview();
+      if (tabId === 'portal-overview') renderPortalOverview();
+      if (tabId === 'coc') renderCoC();
+
       toggleSidebar(false);
     }
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      if (!t) return;
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    function toggleSignInSIUFields() {
+      const type = document.getElementById('signin-type')?.value;
+      const fields = document.getElementById('signin-siu-fields');
+      if (fields) fields.classList.toggle('hidden', type !== 'SIU Division');
     }
 
-    function copyText(text, msg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(msg || 'Copied to clipboard!');
-      } catch (e) {
-        showToast('Could not copy');
+    function applyUserUI() {
+      const adminSection = document.getElementById('sidebar-admin-section');
+      const unlockBtn = document.getElementById('sidebar-unlock-btn');
+      const sideName = document.getElementById('sidebar-user-name');
+      const sideMeta = document.getElementById('sidebar-user-meta');
+      const roleBadge = document.getElementById('sidebar-role-badge');
+
+      const welcomeGreeting = document.getElementById('welcome-greeting');
+      const welcomeDivPill = document.getElementById('welcome-division-pill');
+      const welcomeRolePill = document.getElementById('welcome-role-pill');
+      const cardDiscord = document.getElementById('welcome-card-discord');
+      const cardType = document.getElementById('welcome-card-type');
+      const cardRank = document.getElementById('welcome-card-rank');
+      const kpiActive = document.getElementById('kpi-active-personnel');
+
+      const role = getActiveRole();
+      const authorized = isRestrictedAuthorized();
+
+      if (adminSection) adminSection.classList.toggle('hidden', !authorized);
+      if (unlockBtn) unlockBtn.classList.toggle('hidden', authorized);
+      if (kpiActive) kpiActive.textContent = roster.filter(m => m.status === 'Active').length;
+
+      if (currentUser) {
+        const rankDisplay = currentUser.memberType === 'SIU Division'
+          ? `${currentUser.callsign || 'TBD'} • ${currentUser.rank || 'SIU'}`
+          : 'N/A';
+
+        if (sideName) sideName.textContent = currentUser.discord;
+        if (sideMeta) sideMeta.textContent = currentUser.memberType === 'SIU Division' ? rankDisplay : 'General Member';
+        if (welcomeGreeting) welcomeGreeting.textContent = `Welcome, ${currentUser.discord}`;
+        if (welcomeDivPill) welcomeDivPill.textContent = currentUser.memberType;
+        if (welcomeRolePill) welcomeRolePill.textContent = `Access: ${role}`;
+        if (cardDiscord) cardDiscord.textContent = currentUser.discord;
+        if (cardType) cardType.textContent = currentUser.memberType;
+        if (cardRank) cardRank.textContent = rankDisplay;
+      } else {
+        if (sideName) sideName.textContent = 'Signed Out';
+        if (sideMeta) sideMeta.textContent = 'General Member';
+        if (welcomeGreeting) welcomeGreeting.textContent = 'Welcome, Member';
+        if (welcomeDivPill) welcomeDivPill.textContent = 'General Member';
+        if (welcomeRolePill) welcomeRolePill.textContent = 'Access: Member';
+        if (cardDiscord) cardDiscord.textContent = '@guest';
+        if (cardType) cardType.textContent = 'General Member';
+        if (cardRank) cardRank.textContent = 'N/A';
       }
-      document.body.removeChild(ta);
+
+      if (roleBadge) {
+        roleBadge.textContent = role;
+        roleBadge.className = role === 'Owner'
+          ? 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-500/15 text-red-400 border border-red-500/30'
+          : role === 'Command'
+            ? 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30'
+            : 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-zinc-800 text-zinc-300 border border-zinc-700';
+      }
+
+      renderWelcomeCommandList();
     }
 
-    function buildRadioLog() {
-      const ch = document.getElementById('rt-ch')?.value || 'CH-2';
-      const cs = document.getElementById('rt-cs')?.value || 'INV-12';
-      const code = document.getElementById('rt-code')?.value || '10-23';
-      const msg = document.getElementById('rt-msg')?.value || 'On scene, awaiting further instructions.';
-      const preview = document.getElementById('rt-preview');
-      if (preview) {
-        const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        preview.textContent = `[${ts}] [${ch}] ${cs}: ${code} — ${msg}`;
+    function renderWelcomeCommandList() {
+      const wrap = document.getElementById('welcome-command-list');
+      if (!wrap) return;
+      const cmds = roster.filter(m => ['Owner', 'Command'].includes(m.role)).slice(0, 5);
+      wrap.innerHTML = cmds.map(m => `
+        <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#050608] border border-[#1e2736]">
+          <div class="min-w-0 pr-2">
+            <div class="font-semibold text-white truncate">${m.username}</div>
+            <div class="text-[11px] text-zinc-400 truncate">${m.rank || 'Unassigned'}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+            m.role === 'Owner' ? 'bg-red-500/15 text-red-400' : 'bg-amber-500/15 text-amber-400'
+          }">${m.role}</span>
+        </div>
+      `).join('');
+    }
+
+    function handlePortalSignIn(e) {
+      e.preventDefault();
+      const discordRaw = document.getElementById('signin-discord')?.value.trim();
+      if (!discordRaw) return;
+
+      const discord = formatDiscord(discordRaw);
+      const memberType = document.getElementById('signin-type')?.value || 'General Member';
+      const callsign = memberType === 'SIU Division' ? (document.getElementById('signin-callsign')?.value.trim() || 'TBD') : 'N/A';
+      const rank = memberType === 'SIU Division' ? (document.getElementById('signin-rank')?.value.trim() || '(SIU) Trainee Investigator') : 'General Member';
+      const codeInput = document.getElementById('signin-code')?.value.trim();
+
+      const codeRole = resolveRoleFromCode(codeInput);
+      const rosterRole = resolveRoleFromRoster(discord);
+      const finalRole = codeRole || rosterRole || 'Member';
+
+      if (codeInput && !codeRole) {
+        showToast('Invalid access code — continuing with standard access.');
       }
+
+      const timestamp = new Date().toLocaleString([], {
+        month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+      });
+
+      currentUser = { discord, memberType, callsign, rank, role: finalRole, loginTime: timestamp };
+      saveJSON(KEY_USER, currentUser);
+
+      portalSessions.unshift({ discord, memberType, callsign, rank, role: finalRole, loginTime: timestamp });
+      saveJSON(KEY_SESSIONS, portalSessions);
+
+      document.getElementById('signin-modal')?.classList.add('hidden');
+      applyUserUI();
+      renderPortalOverview();
+      switchTab('welcome');
+
+      showToast(['Owner', 'Command'].includes(finalRole)
+        ? `Signed in as ${discord} — ${finalRole} access unlocked.`
+        : `Welcome, ${discord}!`);
+    }
+
+    function signOutPortal() {
+      currentUser = null;
+      try { localStorage.removeItem(KEY_USER); } catch {}
+      applyUserUI();
+      switchTab('welcome');
+      const codeEl = document.getElementById('signin-code');
+      if (codeEl) codeEl.value = '';
+      document.getElementById('signin-modal')?.classList.remove('hidden');
+      showToast('Signed out — access reset to Member.');
+    }
+
+    function openCodeModal() {
+      const inp = document.getElementById('unlock-code-input');
+      if (inp) inp.value = '';
+      document.getElementById('unlock-code-error')?.classList.add('hidden');
+      document.getElementById('code-modal')?.classList.remove('hidden');
+    }
+
+    function closeCodeModal() {
+      document.getElementById('code-modal')?.classList.add('hidden');
+    }
+
+    function submitUnlockCode(e) {
+      e.preventDefault();
+      const code = document.getElementById('unlock-code-input')?.value.trim();
+      const err = document.getElementById('unlock-code-error');
+      const role = resolveRoleFromCode(code);
+
+      if (!role) {
+        err?.classList.remove('hidden');
+        showToast('Invalid access code.');
+        return;
+      }
+
+      if (!currentUser) {
+        currentUser = {
+          discord: '@guest',
+          memberType: 'General Member',
+          callsign: 'N/A',
+          rank: 'General Member',
+          role,
+          loginTime: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+        };
+      } else {
+        currentUser.role = role;
+      }
+
+      saveJSON(KEY_USER, currentUser);
+      closeCodeModal();
+      applyUserUI();
+      switchTab('admin');
+      showToast(`Restricted area unlocked — ${role} access granted.`);
+    }
+
+    // REFRESH ROSTER / SYNC PEOPLE + AUTO-EXPIRE RESTRICTIONS
+    function refreshRoster(showNotification = false) {
+      roster = loadJSON(KEY_ROSTER, DEFAULT_ROSTER);
+      modLogs = loadJSON(KEY_MOD_LOGS, []);
+      portalSessions = loadJSON(KEY_SESSIONS, []);
+
+      const now = Date.now();
+      let liftedCount = 0;
+
+      roster.forEach(m => {
+        if (m.status === 'Muted' && m.mutedUntil && now >= m.mutedUntil) {
+          m.status = 'Active';
+          m.mutedUntil = null;
+          m.updatedAt = now;
+          liftedCount++;
+          modLogs.unshift({
+            timestamp: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+            target: m.username,
+            action: 'Auto-Expired Mute',
+            detail: 'Restored to Active',
+            moderator: 'SYSTEM',
+            reason: 'Mute duration expired',
+            evidence: ''
+          });
+        }
+        if (m.status === 'Temp Banned' && m.bannedUntil && now >= m.bannedUntil) {
+          m.status = 'Active';
+          m.bannedUntil = null;
+          m.updatedAt = now;
+          liftedCount++;
+          modLogs.unshift({
+            timestamp: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+            target: m.username,
+            action: 'Auto-Expired Temp Ban',
+            detail: 'Restored to Active',
+            moderator: 'SYSTEM',
+            reason: 'Temporary ban duration expired',
+            evidence: ''
+          });
+        }
+        if (m.status === 'Suspended' && m.suspendedUntil && now >= m.suspendedUntil) {
+          m.status = 'Active';
+          m.suspendedUntil = null;
+          m.updatedAt = now;
+          liftedCount++;
+          modLogs.unshift({
+            timestamp: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+            target: m.username,
+            action: 'Auto-Expired Suspension',
+            detail: 'Restored to Active',
+            moderator: 'SYSTEM',
+            reason: 'Suspension duration expired',
+            evidence: ''
+          });
+        }
+      });
+
+      if (liftedCount > 0) {
+        saveJSON(KEY_ROSTER, roster);
+        saveJSON(KEY_MOD_LOGS, modLogs);
+      }
+
+      const syncedEl = document.getElementById('admin-last-synced');
+      if (syncedEl) {
+        syncedEl.textContent = `Last synced: ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+      }
+
+      applyUserUI();
+      renderAdminPanel();
+      renderStaffOverview();
+      renderPortalOverview();
+      renderCoC();
+
+      if (showNotification) {
+        const extra = liftedCount > 0 ? ` • ${liftedCount} expired restriction(s) lifted` : '';
+        showToast(`Synced ${roster.length} member(s)${extra}.`);
+      }
+    }
+
+    // Dynamic Admin Panel Controls
+    function updateModDynamicFields() {
+      const action = document.getElementById('mod-action')?.value || 'Assign Rank';
+      const durGroup = document.getElementById('mod-duration-group');
+      const rankGroup = document.getElementById('mod-rank-group');
+      const badge = document.getElementById('mod-context-badge');
+
+      const needsDuration = DURATION_ACTIONS.includes(action);
+      const needsRank = RANK_ACTIONS.includes(action);
+
+      if (durGroup) durGroup.classList.toggle('hidden', !needsDuration);
+      if (rankGroup) rankGroup.classList.toggle('hidden', !needsRank);
+      if (badge) badge.textContent = `Action: ${action}`;
+    }
+
+    function setModDurationPreset(val, unit) {
+      const valEl = document.getElementById('mod-duration-value');
+      const unitEl = document.getElementById('mod-duration-unit');
+      if (valEl) valEl.value = val;
+      if (unitEl) unitEl.value = unit;
+    }
+
+    function findOrCreateMember(discordUsername) {
+      const formatted = formatDiscord(discordUsername);
+      const norm = normalizeDiscord(formatted);
+      let member = roster.find(m => normalizeDiscord(m.username) === norm);
+      if (!member) {
+        member = {
+          id: 'm-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          username: formatted,
+          callsign: 'TBD',
+          rank: 'Unassigned',
+          role: 'Member',
+          status: 'Active',
+          suspendedUntil: null,
+          bannedUntil: null,
+          mutedUntil: null,
+          warnings: 0,
+          notes: '',
+          updatedAt: Date.now()
+        };
+        roster.push(member);
+      }
+      return member;
+    }
+
+    function executeModCommand(e) {
+      e.preventDefault();
+      if (!isRestrictedAuthorized()) {
+        showToast('Unauthorized action.');
+        return;
+      }
+
+      const targetRaw = document.getElementById('mod-target')?.value.trim();
+      const action = document.getElementById('mod-action')?.value || 'Assign Rank';
+      const reason = document.getElementById('mod-reason')?.value.trim() || 'No reason provided';
+      const evidence = document.getElementById('mod-evidence')?.value.trim() || '';
+
+      if (!targetRaw) return;
+      const member = findOrCreateMember(targetRaw);
+      const now = Date.now();
+      let detail = '—';
+
+      if (action === 'Assign Rank') {
+        const selectedRank = document.getElementById('mod-rank-select')?.value || 'Unassigned';
+        member.rank = selectedRank;
+        if (EXECUTIVE_AND_COMMAND_RANKS.includes(selectedRank)) {
+          if (member.role !== 'Owner') member.role = 'Command';
+        } else if (member.role !== 'Owner') {
+          member.role = 'Member';
+        }
+        member.status = 'Active';
+        detail = selectedRank;
+      } else if (action === 'Unassign / Demote Rank') {
+        const selectedRank = document.getElementById('mod-rank-select')?.value || 'Unassigned';
+        member.rank = selectedRank;
+        if (!EXECUTIVE_AND_COMMAND_RANKS.includes(selectedRank) && member.role !== 'Owner') {
+          member.role = 'Member';
+        }
+        detail = `Set to ${selectedRank}`;
+      } else if (action === 'Timeout / Mute') {
+        const len = Math.max(1, Number(document.getElementById('mod-duration-value')?.value) || 1);
+        const unit = document.getElementById('mod-duration-unit')?.value || 'Hours';
+        member.status = 'Muted';
+        member.mutedUntil = now + unitToMs(len, unit);
+        detail = `${len} ${unit} (until ${formatExpiry(member.mutedUntil)})`;
+      } else if (action === 'Temporary Ban') {
+        const len = Math.max(1, Number(document.getElementById('mod-duration-value')?.value) || 1);
+        const unit = document.getElementById('mod-duration-unit')?.value || 'Days';
+        member.status = 'Temp Banned';
+        member.bannedUntil = now + unitToMs(len, unit);
+        detail = `${len} ${unit} (until ${formatExpiry(member.bannedUntil)})`;
+      } else if (action === 'Permanent Ban') {
+        member.status = 'Banned';
+        member.bannedUntil = null;
+        detail = 'Permanent';
+      } else if (action === 'Suspend from SIU') {
+        const len = Math.max(1, Number(document.getElementById('mod-duration-value')?.value) || 1);
+        const unit = document.getElementById('mod-duration-unit')?.value || 'Days';
+        member.status = 'Suspended';
+        member.suspendedUntil = now + unitToMs(len, unit);
+        detail = `${len} ${unit} (until ${formatExpiry(member.suspendedUntil)})`;
+      } else if (action === 'Unban / Lift Restriction') {
+        member.status = 'Active';
+        member.bannedUntil = null;
+        member.mutedUntil = null;
+        member.suspendedUntil = null;
+        detail = 'Restrictions Cleared';
+      } else if (action === 'Issue Warning') {
+        member.warnings = (member.warnings || 0) + 1;
+        detail = `Warning #${member.warnings}`;
+      }
+
+      member.updatedAt = now;
+      saveJSON(KEY_ROSTER, roster);
+
+      modLogs.unshift({
+        timestamp: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        target: member.username,
+        action,
+        detail,
+        moderator: currentUser?.discord || 'Command',
+        reason,
+        evidence
+      });
+      saveJSON(KEY_MOD_LOGS, modLogs);
+
+      e.target.reset();
+      updateModDynamicFields();
+      applyUserUI();
+      renderAdminPanel();
+      renderStaffOverview();
+      renderPortalOverview();
+      renderCoC();
+      showToast(`${action} applied to ${member.username} (${detail}).`);
+    }
+
+    function quickWarn(id) {
+      const m = roster.find(x => x.id === id);
+      if (!m) return;
+      m.warnings = (m.warnings || 0) + 1;
+      m.updatedAt = Date.now();
+      saveJSON(KEY_ROSTER, roster);
+      modLogs.unshift({
+        timestamp: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        target: m.username,
+        action: 'Issue Warning',
+        detail: `Warning #${m.warnings}`,
+        moderator: currentUser?.discord || 'Command',
+        reason: 'Quick warning issued from Admin Roster',
+        evidence: ''
+      });
+      saveJSON(KEY_MOD_LOGS, modLogs);
+      renderAdminPanel();
+      renderStaffOverview();
+      showToast(`Warning #${m.warnings} issued to ${m.username}.`);
+    }
+
+    function quickLift(id) {
+      const m = roster.find(x => x.id === id);
+      if (!m) return;
+      m.status = 'Active';
+      m.bannedUntil = null;
+      m.mutedUntil = null;
+      m.suspendedUntil = null;
+      m.updatedAt = Date.now();
+      saveJSON(KEY_ROSTER, roster);
+      modLogs.unshift({
+        timestamp: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        target: m.username,
+        action: 'Unban / Lift Restriction',
+        detail: 'Restored to Active',
+        moderator: currentUser?.discord || 'Command',
+        reason: 'Restriction lifted from Admin Roster',
+        evidence: ''
+      });
+      saveJSON(KEY_MOD_LOGS, modLogs);
+      applyUserUI();
+      renderAdminPanel();
+      renderStaffOverview();
+      showToast(`Restrictions lifted for ${m.username}.`);
+    }
+
+    function quickRemove(id) {
+      const m = roster.find(x => x.id === id);
+      if (!m) return;
+      roster = roster.filter(x => x.id !== id);
+      saveJSON(KEY_ROSTER, roster);
+      modLogs.unshift({
+        timestamp: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        target: m.username,
+        action: 'Removed from Roster',
+        detail: 'Deleted',
+        moderator: currentUser?.discord || 'Command',
+        reason: 'Removed via Admin quick action',
+        evidence: ''
+      });
+      saveJSON(KEY_MOD_LOGS, modLogs);
+      applyUserUI();
+      renderAdminPanel();
+      renderStaffOverview();
+      renderCoC();
+      showToast(`${m.username} removed from roster.`);
+    }
+
+    function renderAdminPanel() {
+      const dl = document.getElementById('roster-datalist');
+      if (dl) {
+        dl.innerHTML = roster.map(m => `<option value="${m.username}"></option>`).join('');
+      }
+      updateModDynamicFields();
+      renderAdminRosterTable();
+      renderModHistory();
+    }
+
+    function renderAdminRosterTable() {
+      const body = document.getElementById('admin-roster-body');
+      if (!body) return;
+      if (!roster.length) {
+        body.innerHTML = '<tr><td colspan="6" class="px-5 py-6 text-center text-zinc-500">No members in roster yet.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = roster.map(m => {
+        let expiryText = '';
+        if (m.status === 'Muted' && m.mutedUntil) expiryText = `until ${formatExpiry(m.mutedUntil)}`;
+        if (m.status === 'Temp Banned' && m.bannedUntil) expiryText = `until ${formatExpiry(m.bannedUntil)}`;
+        if (m.status === 'Suspended' && m.suspendedUntil) expiryText = `until ${formatExpiry(m.suspendedUntil)}`;
+
+        const statusClass = m.status === 'Active'
+          ? 'bg-emerald-500/15 text-emerald-400'
+          : m.status === 'Banned'
+            ? 'bg-red-500/15 text-red-400'
+            : 'bg-amber-500/15 text-amber-400';
+
+        return `
+          <tr class="hover:bg-white/[0.02]">
+            <td class="px-4 py-3">
+              <div class="font-semibold text-white">${m.username}</div>
+              <div class="text-[10px] text-zinc-500">${m.callsign || 'TBD'}</div>
+            </td>
+            <td class="px-4 py-3 text-zinc-300">${m.rank || 'Unassigned'}</td>
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                m.role === 'Owner'
+                  ? 'bg-red-500/15 text-red-400 border-red-500/30'
+                  : m.role === 'Command'
+                    ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                    : 'bg-zinc-800 text-zinc-300 border-zinc-700'
+              }">${m.role}</span>
+            </td>
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${statusClass}">${m.status}</span>
+              ${expiryText ? `<div class="text-[10px] text-zinc-500 mt-0.5 tabular-nums">${expiryText}</div>` : ''}
+            </td>
+            <td class="px-4 py-3 tabular-nums ${m.warnings > 0 ? 'text-amber-400 font-bold' : 'text-zinc-500'}">${m.warnings || 0}</td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+              <button onclick="quickWarn('${m.id}')" class="px-2 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[10px] font-semibold transition">Warn</button>
+              <button onclick="quickLift('${m.id}')" class="px-2 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-semibold transition">Lift</button>
+              <button onclick="quickRemove('${m.id}')" class="px-2 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 text-[10px] font-semibold transition">Remove</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function clearModHistory() {
+      modLogs = [];
+      saveJSON(KEY_MOD_LOGS, modLogs);
+      renderModHistory();
+      showToast('Moderation history cleared.');
+    }
+
+    function renderModHistory() {
+      const body = document.getElementById('mod-history-body');
+      if (!body) return;
+      if (!modLogs.length) {
+        body.innerHTML = '<tr><td colspan="7" class="px-5 py-6 text-center text-zinc-500">No moderation or enforcement commands logged yet.</td></tr>';
+        return;
+      }
+      body.innerHTML = modLogs.map(h => `
+        <tr class="hover:bg-white/[0.02]">
+          <td class="px-4 py-3 text-zinc-400 tabular-nums whitespace-nowrap">${h.timestamp}</td>
+          <td class="px-4 py-3 font-semibold text-white whitespace-nowrap">${h.target}</td>
+          <td class="px-4 py-3 whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/25">${h.action}</span>
+          </td>
+          <td class="px-4 py-3 text-amber-400 font-medium">${h.detail}</td>
+          <td class="px-4 py-3 text-zinc-400">${h.moderator}</td>
+          <td class="px-4 py-3 text-zinc-300 max-w-xs">${h.reason}</td>
+          <td class="px-4 py-3">
+            ${h.evidence
+              ? `<a href="${h.evidence}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline font-semibold">View</a>`
+              : '<span class="text-zinc-600">—</span>'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderStaffOverview() {
+      const totalEl = document.getElementById('staff-kpi-total');
+      const cmdEl = document.getElementById('staff-kpi-cmd');
+      const activeEl = document.getElementById('staff-kpi-active');
+      const body = document.getElementById('staff-overview-body');
+      if (!body) return;
+
+      const total = roster.length;
+      const cmdCount = roster.filter(m => ['Owner', 'Command'].includes(m.role) || EXECUTIVE_AND_COMMAND_RANKS.includes(m.rank)).length;
+      const activeCount = roster.filter(m => m.status === 'Active').length;
+
+      if (totalEl) totalEl.textContent = total;
+      if (cmdEl) cmdEl.textContent = cmdCount;
+      if (activeEl) activeEl.textContent = activeCount;
+
+      if (!roster.length) {
+        body.innerHTML = '<tr><td colspan="6" class="px-5 py-6 text-center text-zinc-500">No staff records found.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = roster.map(m => `
+        <tr class="hover:bg-white/[0.02]">
+          <td class="px-5 py-3 font-semibold text-white">${m.username}</td>
+          <td class="px-5 py-3 text-zinc-400">${m.callsign || 'TBD'}</td>
+          <td class="px-5 py-3 text-zinc-300">${m.rank || 'Unassigned'}</td>
+          <td class="px-5 py-3">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+              m.role === 'Owner'
+                ? 'bg-red-500/15 text-red-400 border-red-500/30'
+                : m.role === 'Command'
+                  ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                  : 'bg-zinc-800 text-zinc-300 border-zinc-700'
+            }">${m.role}</span>
+          </td>
+          <td class="px-5 py-3">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+              m.status === 'Active'
+                ? 'bg-emerald-500/15 text-emerald-400'
+                : m.status === 'Banned'
+                  ? 'bg-red-500/15 text-red-400'
+                  : 'bg-amber-500/15 text-amber-400'
+            }">${m.status}</span>
+          </td>
+          <td class="px-5 py-3 tabular-nums ${m.warnings > 0 ? 'text-amber-400 font-bold' : 'text-zinc-500'}">${m.warnings || 0}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderPortalOverview() {
+      const body = document.getElementById('portal-overview-body');
+      if (!body) return;
+      if (!portalSessions.length) {
+        body.innerHTML = '<tr><td colspan="5" class="px-5 py-6 text-center text-zinc-500">No signed-in sessions recorded yet.</td></tr>';
+        return;
+      }
+      body.innerHTML = portalSessions.map(s => `
+        <tr class="hover:bg-white/[0.02]">
+          <td class="px-5 py-3 font-semibold text-white">${s.discord}</td>
+          <td class="px-5 py-3 text-zinc-300">${s.memberType}</td>
+          <td class="px-5 py-3 text-zinc-400">${s.memberType === 'SIU Division' ? `${s.callsign} • ${s.rank}` : '—'}</td>
+          <td class="px-5 py-3">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+              s.role === 'Owner'
+                ? 'bg-red-500/15 text-red-400 border-red-500/30'
+                : s.role === 'Command'
+                  ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                  : 'bg-zinc-800 text-zinc-300 border-zinc-700'
+            }">${s.role}</span>
+          </td>
+          <td class="px-5 py-3 text-zinc-400 tabular-nums">${s.loginTime}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderCoC() {
+      const grid = document.getElementById('coc-grid');
+      if (!grid) return;
+      grid.innerHTML = SIU_ROSTER_GROUPS.map(g => `
+        <div class="siu-card rounded-2xl p-5 space-y-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider ${g.accent}">${g.title}</div>
+          <ul class="space-y-2 text-xs text-zinc-200">
+            ${g.ranks.map(r => {
+              const holders = roster.filter(m => m.rank === r).map(m => m.username);
+              return `
+                <li class="px-3 py-2.5 rounded-xl bg-[#050608] border border-[#1e2736] flex items-center justify-between gap-2">
+                  <span>${r}</span>
+                  <span class="text-[11px] ${holders.length ? 'text-blue-400 font-semibold' : 'text-zinc-600'} truncate max-w-[45%]">
+                    ${holders.length ? holders.join(', ') : 'Vacant'}
+                  </span>
+                </li>
+              `;
+            }).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    function renderGraderInputs() {
+      const wrap = document.getElementById('grader-inputs');
+      if (!wrap) return;
+      wrap.innerHTML = [1, 2, 3, 4, 5, 6, 7].map(i => `
+        <div class="space-y-1">
+          <label class="font-semibold text-zinc-300">Question ${i} (0–10)</label>
+          <input type="number" min="0" max="10" value="0" oninput="updateGraderTotal()" class="grader-q siu-input w-full rounded-xl px-3 py-2 text-xs tabular-nums" />
+        </div>
+      `).join('');
+    }
+
+    function updateGraderTotal() {
+      const total = [...document.querySelectorAll('.grader-q')].reduce((sum, el) => {
+        return sum + Math.min(10, Math.max(0, Number(el.value) || 0));
+      }, 0);
+      const out = document.getElementById('grader-total');
+      if (out) out.textContent = total;
+    }
+
+    function updateChecklistProgress() {
+      const items = [...document.querySelectorAll('.chk-item')];
+      const checked = items.filter(i => i.checked).length;
+      const badge = document.getElementById('checklist-progress');
+      if (badge) badge.textContent = `${checked} / ${items.length} Checked`;
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const tab = btn.getAttribute('data-tab');
-          if (tab) switchTab(tab);
-        });
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
-      buildRadioLog();
+
+      renderGraderInputs();
+      refreshRoster(false);
       switchTab('welcome');
+
+      if (currentUser) {
+        document.getElementById('signin-modal')?.classList.add('hidden');
+      } else {
+        document.getElementById('signin-modal')?.classList.remove('hidden');
+      }
     });
   </script>
 </body>
